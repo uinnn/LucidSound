@@ -11,6 +11,8 @@ internal class Book(val entries: Int, val dims: Int = 1, val span: Int = 0, val 
   private val lengths = IntArray(entries)
   private val codes = IntArray(entries)
 
+  val isUsed get() = used.any { it > 0 }
+
   fun count(entry: Int) { used[entry]++ }
 
   fun put(bits: Bits, entry: Int) = bits.put(codes[entry], lengths[entry])

@@ -11,7 +11,6 @@ internal class Floor(private val notes: Int, rate: Int, wanted: Int) {
   private val low: IntArray
   private val high: IntArray
   private val order: IntArray
-  val book = Book(RANGE)
 
   init {
     val top = Hearing.bark(rate / 2.0)
@@ -109,9 +108,9 @@ internal class Floor(private val notes: Int, rate: Int, wanted: Int) {
     for (i in 2 until points.size) bits.put(points[i], width)
   }
 
-  fun count(curve: Curve) { for (i in 2 until points.size) book.count(curve.coded[i]) }
+  fun count(curve: Curve, book: Book) { for (i in 2 until points.size) book.count(curve.coded[i]) }
 
-  fun put(bits: Bits, curve: Curve) {
+  fun put(bits: Bits, curve: Curve, book: Book) {
     bits.put(curve.coded[0], 7)
     bits.put(curve.coded[1], 7)
     for (i in 2 until points.size) book.put(bits, curve.coded[i])
@@ -120,6 +119,7 @@ internal class Floor(private val notes: Int, rate: Int, wanted: Int) {
   companion object {
     const val MULTIPLIER = 2
     const val RANGE = 128
+    fun book() = Book(RANGE)
     const val UNIT = 0.546875 * MULTIPLIER
     val LEVELS = DoubleArray(256) { 10.0.pow((it - 255) * 0.546875 / 20) }
   }

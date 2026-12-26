@@ -1,5 +1,6 @@
 package net.vernearth.sound.ogg
 
+import net.vernearth.sound.Fourier
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -40,5 +41,14 @@ internal class Spectrum(val size: Int) {
       half *= 2
     }
     for (k in 0 until size / 2) out[k] = (re[k] * lastRe[k] - im[k] * lastIm[k]) * 4 / size
+  }
+
+  /** The way back, as the reader of the file does it, still without the window. */
+  fun back(notes: DoubleArray): DoubleArray {
+    val first = 0.5 + size / 4
+    val r = DoubleArray(size); val i = DoubleArray(size)
+    for (k in 0 until size / 2) { val a = 2 * PI / size * first * k; r[k] = notes[k] * cos(a); i[k] = notes[k] * sin(a) }
+    Fourier.of(size).run(r, i, back = true)
+    return DoubleArray(size) { val a = PI * (it + first) / size; (r[it] * cos(a) - i[it] * sin(a)) * size }
   }
 }

@@ -1,6 +1,6 @@
 package net.vernearth.sound
 
-import net.vernearth.sound.ogg.Ogg
+import net.vernearth.sound.ogg.Slim
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -24,8 +24,11 @@ class SoundBook(texts: Map<String, String>) {
   private class Line(val number: Int, val layer: Layer, val words: List<String>, val options: Map<String, String>, val filters: List<Pair<Filter, Double>>, val reverse: Boolean) {
     fun with(words: List<String> = this.words, options: Map<String, String>) = Line(number, layer, words, options, emptyList(), reverse)
   }
-  private class After(val word: String, val name: String, val amount: Double)
-  private class Page(val lines: List<Line>, val after: List<After>)
+  private class After(val word: String, val name: String, val amount: Double, val short: Double = 0.0)
+  internal class Play(val number: Int, val name: String, val at: List<Double>, val volume: Double, val pitch: Double)
+  /** What the words of size chose. */
+  internal class Size { var difference = QUALITY["good"]!!; var quality: Double? = null; var rates = Slim.RATES; var most = Int.MAX_VALUE; var takes = 1; var pitch: Pair<Double, Double>? = null; var volume: Pair<Double, Double>? = null }
+  private class Page(val lines: List<Line>, val after: List<After>, val plays: List<Play>, val size: Size)
 
   private val found = ArrayList<Problem>()
   val problems: List<Problem> get() = found
@@ -42,7 +45,8 @@ class SoundBook(texts: Map<String, String>) {
       state[name] = 1
       val page = read[name]!!
       val good = page.lines.filter { line -> val loop = line.uses().firstOrNull { closed(it) }; if (loop != null) found += Problem(name, line.number, "$loop also uses $name, so it would never end."); loop == null }
-      if (good.size < page.lines.size) read[name] = Page(good, page.after)
+      val plays = page.plays.filter { play -> val loop = closed(play.name); if (loop) found += Problem(name, play.number, "${play.name} also uses $name, so it would never end."); !loop }
+      if (good.size < page.lines.size || plays.size < page.plays.size) read[name] = Page(good, page.after, plays, page.size)
       state[name] = 2
       return false
     }
@@ -55,7 +59,7 @@ class SoundBook(texts: Map<String, String>) {
   /** The other sounds that this one needs, also through others: when one changes, this one changes too. */
   fun needs(name: String): Set<String> {
     val all = LinkedHashSet<String>()
-    fun add(from: String) { pages[from]?.lines?.forEach { line -> line.uses().forEach { if (all.add(it)) add(it) } } }
+    fun add(from: String) { val page = pages[from] ?: return; (page.lines.flatMap { it.uses() } + page.plays.map { it.name }).forEach { if (all.add(it)) add(it) } }
     add(name)
     return all
   }
@@ -65,11 +69,34 @@ class SoundBook(texts: Map<String, String>) {
     val sound = make(name, seed, HashMap(), inside = false) ?: return null
     return FloatArray(sound.size) { sound[it].toFloat() }
   }
-  /** The file for the resource pack. */
-  fun ogg(name: String, seed: Int = 1, quality: Double = 0.5): ByteArray? = play(name, seed)?.let { Ogg.encode(it, RATE, quality) }
+  /** The file for the resource pack, as small as its words of size ask. The sounds that it only plays are not inside. */
+  fun ogg(name: String, seed: Int = 1): ByteArray? = slim(name, seed)?.file
 
-  private fun make(name: String, seed: Int, known: HashMap<String, DoubleArray>, inside: Boolean): DoubleArray? {
+  /** The same as [ogg], with how it was made. */
+  fun slim(name: String, seed: Int = 1): Slim? {
+    val size = pages[name]?.size ?: return null
+    val sound = make(name, seed, HashMap(), inside = false, plays = false) ?: return null
+    return Slim.of(FloatArray(sound.size) { sound[it].toFloat() }, size.difference, size.rates, size.quality, size.most, isLoop(name))
+  }
+
+  /** All that the resource pack needs for these sounds, or for the ones that no other uses. */
+  fun pack(names: Collection<String> = names().let { all -> val inside = all.flatMapTo(HashSet()) { needs(it) }; all.filter { it !in inside } }): SoundPack = SoundPack(this, names)
+  private fun names() = pages.keys
+  internal fun size(name: String) = pages[name]!!.size
+  internal fun plays(name: String) = pages[name]?.plays.orEmpty()
+
+  private fun make(name: String, seed: Int, known: HashMap<String, DoubleArray>, inside: Boolean, plays: Boolean = true): DoubleArray? {
     val page = pages[name] ?: return null
+    if (plays && page.plays.isNotEmpty()) {
+      // The server plays these together. Here they are put in one, to hear how it will be or to use it in another sound.
+      val parts = ArrayList<Pair<Int, DoubleArray>>()
+      make(name, seed, known, inside = false, plays = false)?.let { parts += 0 to it }
+      for (play in page.plays) { val sound = make(play.name, seed, known, inside = false)?.faster(play.pitch)?.scaled(play.volume) ?: continue; play.at.forEach { parts += samples(it) to sound } }
+      if (parts.isEmpty()) return null
+      val out = DoubleArray(parts.maxOf { (at, sound) -> at + sound.size }.coerceIn(64, LONGEST))
+      for ((at, sound) in parts) out.add(sound, at)
+      return if (inside) out.scaled(1 / max(1e-9, out.peak())) else out.limited()
+    }
     if (page.lines.isEmpty()) return null
     val root = name.hashCode() * 31L + seed * 7919L
     val parts = ArrayList<Pair<Int, DoubleArray>>()
@@ -90,8 +117,14 @@ class SoundBook(texts: Map<String, String>) {
         loop = true
         val long = page.lines.maxOf { line -> line.options["for"]?.let { samples(time(it)!!) } ?: 0 }
         val end = if (long > 0) min(out.size, long - 900) else out.size
-        val cross = min(samples(after.amount), end / 2)
-        if (cross > 0) { val from = out; out = sound(end - cross) { if (it < cross) { val m = Math.PI / 2 * it / cross; from[it] * kotlin.math.sin(m) + from[end - cross + it] * kotlin.math.cos(m) } else from[it] } }
+        val wanted = if (after.short > 0) samples(after.short) else end
+        val cross = min(samples(after.amount), min(end, wanted) / 2)
+        val keep = min(wanted, end - cross)
+        if (cross > 0) {
+          val from = out
+          val start = if (keep < end - cross) calm(from, end, keep, cross) else 0
+          out = sound(keep) { val i = start + it; if (it < cross) { val m = Math.PI / 2 * it / cross; from[i] * kotlin.math.sin(m) + from[i + keep] * kotlin.math.cos(m) } else from[i] }
+        }
       }
     }
     val peak = out.peak()
@@ -107,6 +140,15 @@ class SoundBook(texts: Map<String, String>) {
     val from = out
     val round = samples(0.3)
     return sound(from.size + 2 * round) { from[Math.floorMod(it - round, from.size)] }.finished().copyOfRange(round, round + from.size).last()
+  }
+
+  /** Where a short loop can start: its two ends are alike, and it is as strong as the whole. */
+  private fun calm(sound: DoubleArray, end: Int, keep: Int, cross: Int): Int {
+    val strong = sound.change { v, _ -> v * v }.mean(max(64, cross))
+    fun level(i: Int) = kotlin.math.log10(max(1e-12, strong[min(i, sound.size - 1)]))
+    val whole = kotlin.math.log10(max(1e-12, strong.average()))
+    val room = end - cross - keep
+    return (0..60).map { room * it / 60 }.minBy { start -> abs(level(start + cross / 2) - level(start + keep + cross / 2)) + 0.5 * abs((0 until 20).sumOf { level(start + keep * it / 20) } / 20 - whole) }
   }
 
   private fun layers(line: Line, dice: Dice, book: (String) -> DoubleArray): List<Pair<Int, DoubleArray>> {
@@ -219,27 +261,33 @@ class SoundBook(texts: Map<String, String>) {
   private fun read(name: String, text: String, known: Set<String>): Page {
     val lines = ArrayList<Line>()
     val after = ArrayList<After>()
+    val plays = ArrayList<Play>()
+    val size = Size()
     text.lines().forEachIndexed { i, raw ->
       val words = raw.substringBefore("//").trim().split(SPACE).filter { it.isNotEmpty() }
       if (words.isEmpty()) return@forEachIndexed
       try {
-        if (words[0] in AFTER) after += after(words) else {
+        if (words[0] in AFTER) after += after(words)
+        else if (words[0] in SIZE) size(size, words)
+        else if (words[0] == "play") plays += play(i + 1, words, known)
+        else {
           val line = parse(i + 1, words.joinToString(" "))
           line.uses().firstOrNull { it !in known }?.let { wrong("there is no sound named $it.${near(it, known)}") }
           lines += line
         }
       } catch (e: Wrong) { found += Problem(name, i + 1, e.message!!) }
     }
-    if (lines.isEmpty() && found.none { it.sound == name }) found += Problem(name, 1, "nothing plays here. Try: ${Layers.ALL["hit"]!!.example}")
-    return Page(lines, after)
+    if (lines.isEmpty() && plays.isEmpty() && found.none { it.sound == name }) found += Problem(name, 1, "nothing plays here. Try: ${Layers.ALL["hit"]!!.example}")
+    return Page(lines, after, plays, size)
   }
 
   private fun after(words: List<String>): After {
     val word = words[0]
     if (word == "loop") {
       val cross = words.getOrNull(1)?.let { time(it) } ?: if (words.size == 1) 0.5 else wrong("loop wants the time of the seam, such as: loop 1s")
-      if (words.size > 2) wrong("nothing comes after \"loop ${words[1]}\".")
-      return After(word, "", cross.coerceIn(0.0, 30.0))
+      val short = if (words.getOrNull(2) == "for") words.getOrNull(3)?.let { time(it) }?.takeIf { it in 0.2..60.0 } ?: wrong("for wants the time that the loop keeps, such as: loop 1s for 5s") else 0.0
+      if (words.size > if (short > 0) 4 else 2) wrong("nothing comes after \"${words.take(if (short > 0) 4 else 2).joinToString(" ")}\". A loop is written as: loop 1s for 5s")
+      return After(word, "", cross.coerceIn(if (short > 0) 0.05 else 0.0, 30.0), short)
     }
     val all: Collection<String> = when (word) { "in" -> listed<Place>(); "filter" -> Filters.ALL.keys; else -> Filters.FEELINGS.keys }
     val name = words.getOrNull(1) ?: wrong("$word wants a name: ${all.joinToString()}")
@@ -250,9 +298,48 @@ class SoundBook(texts: Map<String, String>) {
     return After(word, name, amount / 100)
   }
 
+  private fun size(size: Size, words: List<String>) {
+    val word = words[0]
+    val value = words.getOrNull(1) ?: wrong("$word wants a value, such as: ${SIZE[word]}")
+    fun last(most: Int) { if (words.size > most) wrong("nothing comes after \"${words.take(most).joinToString(" ")}\". Such as: ${SIZE[word]}") }
+    fun bad(): Nothing = wrong("$word cannot be $value. Such as: ${SIZE[word]}")
+    when (word) {
+      "quality" -> {
+        last(2)
+        val number = value.toDoubleOrNull()
+        if (number != null) size.quality = (number.takeIf { it in 0.0..100.0 } ?: wrong("quality goes from 0 to 100, not $value.")) / 100
+        else { size.quality = null; size.difference = QUALITY[value] ?: wrong("there is no quality $value.${near(value, QUALITY.keys)} There are: ${QUALITY.keys.joinToString()}, or a number from 0 to 100.") }
+      }
+      "rate" -> { last(2); size.rates = if (value == "auto") Slim.RATES else listOf(value.toIntOrNull()?.takeIf { it in Slim.RATES } ?: wrong("rate does not know $value. There are: auto, ${Slim.RATES.joinToString()}")) }
+      "limit" -> { last(2); size.most = (value.lowercase().removeSuffix("kb").toDoubleOrNull()?.takeIf { it in 1.0..10000.0 } ?: bad()).let { (it * 1024).toInt() } }
+      "takes" -> { last(2); size.takes = value.toIntOrNull()?.takeIf { it in 1..16 } ?: wrong("takes goes from 1 to 16, not $value.") }
+      "vary" -> {
+        last(3)
+        size.pitch = range(value)?.takeIf { it.first >= 0.5 && it.second <= 2.0 && it.first <= it.second } ?: wrong("the game only plays from 0.5 to 2 times the note, not $value. Such as: ${SIZE[word]}")
+        size.volume = words.getOrNull(2)?.let { text -> range(text)?.takeIf { it.first > 0 && it.second <= 1.0 && it.first <= it.second } ?: wrong("the second one is the volume, up to 1, not $text. Such as: ${SIZE[word]}") }
+      }
+    }
+  }
+
+  private fun play(number: Int, words: List<String>, known: Set<String>): Play {
+    val name = words.getOrNull(1) ?: wrong("play wants the name of a sound, such as: $PLAY")
+    if (name !in known) wrong("there is no sound named $name.${near(name, known)}")
+    var at = listOf(0.0); var volume = 1.0; var pitch = 1.0
+    for (i in 2 until words.size step 2) {
+      val value = words.getOrNull(i + 1) ?: wrong("${words[i]} wants a value. Such as: $PLAY")
+      when (words[i]) {
+        "at" -> at = if (Kind.TIMES.accepts(value)) value.split(',').map { time(it)!! } else wrong("at cannot be $value. Such as: at 0.4 or at 0.1,0.5")
+        "volume" -> volume = (value.toDoubleOrNull()?.takeIf { it in 0.0..100.0 } ?: wrong("volume goes from 0 to 100, not $value: the game does not play a file louder than it is.")) / 100
+        "pitch" -> pitch = value.toDoubleOrNull()?.takeIf { it in 0.5..2.0 } ?: wrong("pitch goes from 0.5 to 2 in the game, not $value.")
+        else -> wrong("play does not know ${words[i]}.${near(words[i], listOf("at", "volume", "pitch"))} It knows: at, volume, pitch. To change the sound itself, use: use $name")
+      }
+    }
+    return Play(number, name, at, volume, pitch)
+  }
+
   private fun parse(number: Int, text: String): Line {
     val all = text.split(' ')
-    val layer = Layers.ALL[all[0]] ?: wrong("\"${all[0]}\" is not a kind of line.${near(all[0], Layers.ALL.keys + AFTER)}")
+    val layer = Layers.ALL[all[0]] ?: wrong("\"${all[0]}\" is not a kind of line.${near(all[0], Layers.ALL.keys + AFTER + SIZE.keys + "play")}")
     val words = ArrayList<String>()
     val options = LinkedHashMap<String, String>()
     val filters = ArrayList<Pair<Filter, Double>>()
@@ -298,6 +385,10 @@ class SoundBook(texts: Map<String, String>) {
     internal const val LONGEST = 120 * RATE
     private val SPACE = Regex("\\s+")
     private val AFTER = listOf("in", "loop", "filter", "feel")
+    /** How much an ear may tell the file from the sound without loss. */
+    val QUALITY: Map<String, Double> = linkedMapOf("best" to 1.2, "good" to 2.6, "light" to 4.0, "tiny" to 6.0)
+    internal const val PLAY = "play boom at 0.4 volume 60 pitch 0.9"
+    internal val SIZE = linkedMapOf("quality" to "quality light", "rate" to "rate 22050", "limit" to "limit 20kb", "takes" to "takes 3", "vary" to "vary 0.9..1.1 0.8..1")
     private val SOFT_NOTES = gauss(2.0, 8)
     private val SOFT_TIME = gauss(3.0, 12)
     private fun gauss(wide: Double, reach: Int): DoubleArray { val g = DoubleArray(reach + 1) { kotlin.math.exp(-it * it / (2 * wide * wide)) }; val sum = 2 * g.sum() - g[0]; return DoubleArray(g.size) { g[it] / sum } }

@@ -189,8 +189,23 @@ They work in the order they are written.
 |---|---|
 | `in <place> 100` | Where it is heard, up to 300 |
 | `loop 0.5` | Repeats without a seam: the end melts into the start in that time |
+| `loop 1 for 5` | The same, and keeps only the calmest 5 seconds. Half of the time is half of the size |
 | `filter <name> 50` | One of the filters below, from 0 to 100 |
 | `feel <name> 50` | One of the feelings below, from 0 to 100 |
+
+## Size of the file
+
+Without any of these, the file gets the lowest quality that still sounds `good`, and loses the high notes only if the sound has none.
+
+| Line | What it does |
+|---|---|
+| `quality best`, `good`, `light`, `tiny` | How much an ear may tell it from the sound without loss. Each sound finds its own number |
+| `quality 0..100` | The number itself, without the search |
+| `rate auto` or `44100`, `32000`, `22050`, `16000` | Samples each second. Half of them loses the notes above a quarter of that, such as the shine of a cymbal |
+| `limit 20kb` | The best quality that fits in that size |
+| `takes 3` | Three files, each one drawn again. The game picks one each time |
+| `vary 0.9..1.1 0.8..1` | The game plays the same file with other notes, and other volumes if there is a second one. No new file |
+| `play boom at 0.4 volume 60 pitch 0.9` | Another sound played together by the server, from its own file. Many sounds can share it. With lag it may come a bit late, so what has to be exact is better with `use` |
 
 ## Filters
 

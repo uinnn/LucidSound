@@ -1,5 +1,7 @@
 package net.vernearth.sound
 
+import net.vernearth.sound.ogg.Slim
+
 /** All the words, written from the code itself, so it never gets old. A test keeps `docs/sounds.md` the same as this. */
 object Guide {
   fun markdown(): String = buildString {
@@ -22,7 +24,13 @@ object Guide {
     appendLine("\n## Values\n\n| Kind | What it can be |\n|---|---|")
     for (kind in listOf(Kind.MATERIAL, Kind.PLACE, Kind.CREATURE, Kind.MOOD, Kind.WEIGHT, Kind.MOUTH, Kind.CHORD)) appendLine("| ${kind.name.lowercase()} | ${kind.example} |")
     appendLine("\n## Lines for the whole sound\n\nThey work in the order they are written.\n\n| Line | What it does |\n|---|---|")
-    appendLine("| `in <place> 100` | Where it is heard, up to 300 |\n| `loop 0.5` | Repeats without a seam: the end melts into the start in that time |\n| `filter <name> 50` | One of the filters below, from 0 to 100 |\n| `feel <name> 50` | One of the feelings below, from 0 to 100 |")
+    appendLine("| `in <place> 100` | Where it is heard, up to 300 |\n| `loop 0.5` | Repeats without a seam: the end melts into the start in that time |\n| `loop 1 for 5` | The same, and keeps only the calmest 5 seconds. Half of the time is half of the size |\n| `filter <name> 50` | One of the filters below, from 0 to 100 |\n| `feel <name> 50` | One of the feelings below, from 0 to 100 |")
+    appendLine("\n## Size of the file\n\nWithout any of these, the file gets the lowest quality that still sounds `good`, and loses the high notes only if the sound has none.\n\n| Line | What it does |\n|---|---|")
+    appendLine("| `quality best`, `good`, `light`, `tiny` | How much an ear may tell it from the sound without loss. Each sound finds its own number |\n| `quality 0..100` | The number itself, without the search |")
+    appendLine("| `rate auto` or ${Slim.RATES.joinToString { "`$it`" }} | Samples each second. Half of them loses the notes above a quarter of that, such as the shine of a cymbal |")
+    appendLine("| `limit 20kb` | The best quality that fits in that size |\n| `takes 3` | Three files, each one drawn again. The game picks one each time |")
+    appendLine("| `vary 0.9..1.1 0.8..1` | The game plays the same file with other notes, and other volumes if there is a second one. No new file |")
+    appendLine("| `${SoundBook.PLAY}` | Another sound played together by the server, from its own file. Many sounds can share it. With lag it may come a bit late, so what has to be exact is better with `use` |")
     appendLine("\n## Filters")
     for ((group, filters) in SoundBook.filters.groupBy { it.group }) appendLine("\n**$group:** " + filters.joinToString(" · ") { "`${it.name}` ${it.about.replaceFirstChar(Char::lowercase)}" })
     appendLine("\n## Feelings\n\n| Feeling | What it does | Filters |\n|---|---|---|")
