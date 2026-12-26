@@ -20,7 +20,7 @@ data class Problem(val sound: String, val line: Int, val message: String) { over
  * in cave 70
  * ```
  */
-class SoundBook(texts: Map<String, String>) {
+class SoundBook(private val texts: Map<String, String>) {
   private class Line(val number: Int, val layer: Layer, val words: List<String>, val options: Map<String, String>, val filters: List<Pair<Filter, Double>>, val reverse: Boolean) {
     fun with(words: List<String> = this.words, options: Map<String, String>) = Line(number, layer, words, options, emptyList(), reverse)
   }
@@ -80,7 +80,9 @@ class SoundBook(texts: Map<String, String>) {
   }
 
   /** All that the resource pack needs for these sounds, or for the ones that no other uses. */
-  fun pack(names: Collection<String> = names().let { all -> val inside = all.flatMapTo(HashSet()) { needs(it) }; all.filter { it !in inside } }): SoundPack = SoundPack(this, names)
+  fun pack(names: Collection<String> = names().let { all -> val inside = all.flatMapTo(HashSet()) { needs(it) }; all.filter { it !in inside } }, cache: SoundCache? = null): SoundPack = SoundPack(this, names, cache)
+  /** The words of a sound and of all inside it. */
+  internal fun words(name: String) = (listOf(name) + needs(name)).joinToString("\n\n") { "$it\n${texts[it]}" }
   private fun names() = pages.keys
   internal fun size(name: String) = pages[name]!!.size
   internal fun plays(name: String) = pages[name]?.plays.orEmpty()

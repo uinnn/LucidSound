@@ -6,7 +6,7 @@ import java.nio.ByteBuffer
  * The files of many sounds, without two alike, and how the game and the server play them.
  * Write each of [files] as `assets/<namespace>/sounds/<name>.ogg`, and [json] as `assets/<namespace>/sounds.json`.
  */
-class SoundPack internal constructor(book: SoundBook, names: Collection<String>) {
+class SoundPack internal constructor(book: SoundBook, names: Collection<String>, cache: SoundCache? = null) {
   /** One of the ways that the game may play a sound: it picks one each time. */
   class Choice(val file: String, val pitch: Double, val volume: Double)
   /** Another sound that the server plays together, [at] seconds after. */
@@ -26,7 +26,7 @@ class SoundPack internal constructor(book: SoundBook, names: Collection<String>)
     val all = LinkedHashSet<String>()
     fun add(name: String) { if (name in book.names && all.add(name)) book.plays(name).forEach { add(it.name) } }
     names.forEach { add(it) }
-    val made = all.flatMap { name -> (1..book.size(name).takes).map { name to it } }.parallelStream().map { (name, take) -> Triple(name, take, book.slim(name, take)) }.toList()
+    val made = all.flatMap { name -> (1..book.size(name).takes).map { name to it } }.parallelStream().map { (name, take) -> Triple(name, take, if (cache == null) book.slim(name, take) else cache.of("$take\n${book.words(name)}") { book.slim(name, take) }) }.toList()
     val files = LinkedHashMap<String, ByteArray>()
     val same = HashMap<ByteBuffer, String>()
     val weights = ArrayList<Weight>()

@@ -68,6 +68,22 @@ class SlimTest {
   }
 
   @Test
+  fun `only what changed is made again`() {
+    val folder = java.nio.file.Files.createTempDirectory("sounds")
+    fun files() = java.nio.file.Files.list(folder).use { all -> all.map { it.fileName.toString() }.toList().toSet() }
+    fun pack(hz: Int) = SoundCache(folder).let { cache -> SoundBook(mapOf("a" to "tone $hz for 0.1", "b" to "use a", "c" to "hit wood 90 for 0.1")).pack(listOf("a", "b", "c"), cache).also { cache.sweep() } }
+    val first = pack(200); val kept = files()
+    assertEquals(3, kept.size)
+    val same = pack(200)
+    for ((name, file) in first.files) assertTrue(file.contentEquals(same.files[name]!!))
+    assertEquals(first.weights.map { it.quality }, same.weights.map { it.quality })
+    pack(300)
+    assertEquals(1, files().intersect(kept).size, "a and b changed, c did not")
+    assertEquals(3, files().size)
+    folder.toFile().deleteRecursively()
+  }
+
+  @Test
   fun `a short loop has no seam`() {
     val long = SoundBook(mapOf("it" to "wind for 9\nloop 1")).play("it")!!
     val short = SoundBook(mapOf("it" to "wind for 9\nloop 1 for 4")).play("it")!!
