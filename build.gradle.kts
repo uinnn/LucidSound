@@ -5,11 +5,10 @@ plugins {
   id("maven-publish")
 }
 
-group = "io.github.vernearth"
+group = "io.github.uinnn"
 version = "0.1.0"
 
 repositories {
-  mavenLocal { content { includeGroup("io.github.vernearth") } }
   maven("https://libraries.minecraft.net") { name = "Minecraft"; content { includeGroup("org.jcraft") } }
   mavenCentral()
 }
@@ -22,7 +21,6 @@ dependencies {
   testImplementation("org.jcraft:jorbis:0.0.17")
 }
 
-
 java {
   withSourcesJar()
   sourceCompatibility = JavaVersion.VERSION_25
@@ -33,14 +31,25 @@ kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
 
 tasks.test {
   useJUnitPlatform()
+  // PagesTest reads them
+  inputs.files("README.md", "docs/guide.md")
+  inputs.dir("examples")
   maxHeapSize = "3g"
-  for (name in listOf("wavs", "quality", "out", "takes", "guide")) System.getProperty(name)?.let { systemProperty(name, it) }
+  for (name in listOf("wavs", "quality", "out", "takes", "guide", "docs")) System.getProperty(name)?.let { systemProperty(name, it) }
 }
 
 publishing {
   publications.create<MavenPublication>("library") {
-    artifactId = "sound-library"
+    artifactId = "lucid-sound"
     from(components["java"])
+    pom {
+      name = "lucid-sound"
+      description = "Makes sounds with words and writes them as Ogg Vorbis, for Kotlin"
+      url = "https://github.com/uinnn/LucidSound"
+      licenses { license { name = "MIT License"; url = "https://opensource.org/licenses/MIT" } }
+      developers { developer { id = "carrara"; name = "carrara" } }
+      scm { url = "https://github.com/uinnn/LucidSound" }
+    }
   }
 }
 

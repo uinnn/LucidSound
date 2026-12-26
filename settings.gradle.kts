@@ -1,1 +1,1 @@
-rootProject.name = "SoundLibrary"
+rootProject.name = "LucidSound"
