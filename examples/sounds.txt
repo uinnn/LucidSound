@@ -1,0 +1,545 @@
+// The sounds of the approved samples. "sound name" starts each one.
+
+sound rub_sword
+  scrape metal 1350 for 1.1 speed .3>1.3>.9>.2 hard 90 volume 90
+  scrape stone 700 for 1.05 speed .3>1>.6>.1 volume 35
+  in small 60
+
+sound rub_door
+  creak wood 330 for 2.1 speed 14>48>30>85>40 irregular .16 volume 100
+  creak wood 520 for 0.9 at 1.0 speed 60>150>90 irregular .1 volume 30
+  hit wood 130 for 0.4 at 2.15 hard 40 volume 80
+  in hall 45
+
+sound rub_rock
+  roll stone 210 for 3.2 speed 2>5>6>3>1 volume 100
+  debris stone 400..1800 for 3 rate 9 volume 30
+  in cave 35
+
+sound w_tiny
+  hit metal 520 for 1 weight tiny
+
+sound w_normal
+  hit metal 520 for 1 weight normal
+
+sound w_heavy
+  hit metal 520 for 1 weight heavy
+
+sound w_giant
+  hit metal 520 for 1 weight giant
+  in hall 40
+
+sound wa_drip
+  drip 820 for .4 times 7..7 gap .25..0.8
+  in cave 120
+
+sound wa_splash
+  splash for 1.3 volume 100
+  bubbles for 1.4 at .35 rate 45 size 220..900 level 1>.4>0 volume 55
+
+sound wa_river
+  river for 6
+  loop 1
+
+sound wa_leaves
+  rain leaves for 6 rate 230
+  loop 1
+
+sound wa_tile
+  rain tile for 6 rate 300
+  loop 1
+
+sound wa_metal
+  rain metal for 6 rate 130
+  loop 1
+
+sound howl
+  creature wolf
+  in forest 150
+
+sound pack
+  creature wolf volume 90
+  use howl at 0.9 pitch 0.88 volume 55
+  use howl at 1.5 pitch 1.13 volume 40
+  use howl at 2.3 pitch 0.95 volume 50
+  in forest 120
+
+sound dragon
+  creature dragon volume 110
+  in cave 55
+
+sound zombie
+  creature zombie
+  in small 60
+
+sound cat
+  creature cat
+
+sound birds
+  bird 3200 for 5 volume 80
+  bird 4300 for 5 volume 35 in forest
+  bird 2500 for 5 volume 22 in forest
+
+sound insects
+  insect 4300 for 6 speed 5 volume 60
+  insect 5100 for 6 speed 7.3 volume 35
+  insect 3600 for 6 speed 2.1 volume 30
+  loop 1
+
+sound m_calm
+  creature beast mood calm
+
+sound m_angry
+  creature beast mood angry
+
+sound m_hurt
+  creature beast mood hurt
+
+sound m_scared
+  creature beast mood scared
+
+sound m_tired
+  creature beast mood tired
+
+sound m_dying
+  creature beast mood dying
+
+sound b_wing
+  flap 260 for .62 at 0,0.72,1.44,2.16 volume 100
+
+sound b_cape
+  cloth for 1.1 level 0>1>.4>.8>0
+
+sound b_chain
+  chain 1900 for 1.8 rate 55 volume 80
+  debris metal 1500..3600 for 1.6 rate 7 last .2 volume 30
+
+sound b_armor
+  hit metal 700 for .16 at 0,0.55,1.1,1.65 hard 70 volume 40
+  chain 2600 for .3 at 0.03,0.58,1.13,1.68 rate 60 volume 45
+  cloth for .3 at 0,0.55,1.1,1.65 level 0>1>0 volume 35
+  tone 95>55 for .12 at 0,0.55,1.1,1.65 fall .1 volume 45
+
+sound k_glass
+  break glass big for 2.2
+  in small 50
+
+sound k_wood
+  break wood big for 1.5
+  in small 40
+
+sound k_stone
+  break stone huge for 2.6
+  in cave 25
+
+sound k_ice
+  break ice big for 2
+  in ice 40
+
+sound e_arc
+  arc for 1.8 volume 100
+
+sound e_bolt
+  lightning for 4.5 volume 100
+  in forest 90
+
+sound e_spell
+  charge 90..950 for 1.9 volume 70
+  arc for 1.5 at .4 level 0>.2>1 volume 30
+  lightning for 1.6 at 1.9 volume 90
+  tone 210>38 for 1.1 at 1.9 fall .9 drive 30 volume 80
+  notes C6 G6 C7 E7 every .04 with glass for 1.2 at 1.95 hard 40 volume 22
+  in hall 70
+
+sound s_wind
+  wind for 4.5 rate 60
+
+sound s_scream
+  throat for 4.5 pitch 300>420>640>700>520 mouth o>a>e>a size .9 rough 45 breath 40 level .4>1>1>.7
+
+sound mo_scream
+  morph s_wind s_scream for 4.5
+  in cave 60
+
+sound s_fire
+  flame for 3.4 volume 70
+  crackle for 3.4 rate 24 volume 50
+
+sound s_growl
+  throat for 3.4 pitch 60>75>110>105>60 mouth m>o>a>o size 1.8 rough 85 breath 40 level .4>.7>1>1>.2 drive 22
+
+sound mo_roar
+  morph s_fire s_growl for 3.4
+  in cave 35
+
+sound p_start
+  charge 90..420 for 1 volume 90
+
+sound p_hold
+  tone 420 for 1.1 wave wide band 150..2600 shake 2x5 volume 60
+  arc for 1.1 volume 35
+
+sound p_end
+  lightning for 1.5 volume 90
+  tone 420>40 for 1 fall .8 drive 25 volume 80
+  in hall 50
+
+sound j_short
+  join p_start p_hold*1 p_end
+
+sound j_long
+  join p_start p_hold*4 p_end
+
+sound r_one
+  hit wood 620 for .12 hard 90 times 3..6 gap .07..0.4
+  debris wood 700..2200 for .8 rate 9 last .06 volume 25
+
+sound r_two
+  hit wood 620 for .12 hard 90 times 3..6 gap .07..0.4
+  debris wood 700..2200 for .8 rate 9 last .06 volume 25
+
+sound r_three
+  hit wood 620 for .12 hard 90 times 3..6 gap .07..0.4
+  debris wood 700..2200 for .8 rate 9 last .06 volume 25
+
+sound s_boom
+  noise white for .06 band 1200..14000 fall .05 volume 130
+  tone 160>50>32 for 1.5 fall 1.3 drive 40 volume 120
+  noise brown for 2 band 25..4500>800>200 fall 1.7 drive 35 volume 120
+
+sound u_without
+  wind for 6 rate 60 volume 90
+  insect 4300 for 6 speed 5 volume 45
+  use s_boom at 1.8 volume 100
+
+sound u_with
+  wind for 6 rate 60 volume 90 under s_boom:92@1.8
+  insect 4300 for 6 speed 5 volume 45 under s_boom:95@1.8
+  use s_boom at 1.8 volume 100
+
+sound mu_calm
+  pad Am F C G every 2 volume 45
+  notes A4 C5 E5 C5 A4 C5 F5 C5 G4 C5 E5 C5 G4 B4 D5 B4 every .5 with string for 1.6 hard 45 volume 60
+  notes E6 - C6 - G5 - D6 every 1 with bell for 2 hard 20 volume 16
+  in hall 60
+
+sound mu_boss
+  pad Dm A# C A every 1.6 volume 35
+  bass Dm Dm - Dm A# A# - A# C C - C A A - A every .4 volume 75
+  drum kick X..xX.x.X..xX.x.X..xX.x.X..xX.xx every .2 volume 80
+  drum snare ....X.......X.......X.......X.xx every .2 volume 55
+  drum tom ..............xx..............XX every .2 volume 55
+  brass D4 F4 A4 G4 F4 D4 E4 G4 C4 E4 A4 - every .533 volume 45
+  in hall 55
+
+sound n_near
+  use e_bolt
+  filter near 45
+
+sound n_far
+  use e_bolt
+  filter far 85
+
+sound s_strike
+  whoosh 350>2600>500 for .3 volume 60
+  hit metal 640 for 1.1 at .16 hard 85 volume 90
+  creature beast mood hurt at .24 volume 45
+
+sound f_base
+  use s_strike
+
+sound f_darker
+  use s_strike
+  feel darker
+
+sound f_heavier
+  use s_strike
+  feel heavier
+
+sound f_older
+  use s_strike
+  feel older
+
+sound f_magic
+  use s_strike
+  feel more_magic
+
+sound f_angrier
+  use s_strike
+  feel angrier
+
+sound f_colder
+  use s_strike
+  feel colder
+
+sound f_sadder
+  use s_strike
+  feel sadder
+
+sound f_cuter
+  use s_strike
+  feel cuter
+
+sound f_dreamy
+  use s_strike
+  feel dreamy
+
+sound g_swing
+  whoosh 320>2700>450 for .34 volume 90
+  hit metal 640 for .6 at .14 hard 70 volume 14
+
+sound g_hit
+  hit metal 640 for .5 hard 85 volume 70
+  noise pink for .12 band 200..3500 fall .1 volume 80
+  tone 150>60 for .15 fall .13 volume 70
+
+sound g_block
+  hit metal 640 for 1.3 hard 100 volume 90
+  hit metal 905 for .9 at .012 hard 100 volume 55
+  debris metal 2500..5000 for .5 rate 24 last .08 volume 22
+  in small 40
+
+sound g_draw
+  scrape metal 640 for .42 speed .3>1.2>2 hard 90 volume 70
+  hit metal 640 for 1.5 at .4 hard 80 volume 60
+  in small 40
+
+sound g_break
+  hit metal 640 for .4 hard 100 volume 70
+  break metal for 1.8 volume 100
+  in small 40
+
+sound t_0
+  crunch for .3 rate 1300 level .1>1>.3>.7>0
+
+sound t_1
+  creak ice 500 for .5 speed 200>30 irregular .5
+  hit ice 420 for .4 hard 95
+
+sound t_2
+  break ice big for 1.8
+
+sound t_3
+  debris ice 1041..4200 for 1.2 rate 30 hard 90
+
+sound t_4
+  whoosh 700>4200>900 for .35
+  hit ice 1400 for .4 at .25 hard 100 volume 60
+
+sound t_5
+  crunch for 1.3 rate 1100 size 1500..7000 level 0>.4>1>.2>0
+  notes C7 D#7 G7 C8 every .12 with glass for 1 at .3 hard 20 volume 30
+
+sound t_6
+  wind for 5 rate 80
+  noise white for 5 band 3000..11000 shake 60x2 volume 12
+  loop 1
+
+sound t_7
+  hit ice 380 for .8 hard 70
+  hit glass 1500 for 1.2 volume 45
+  in ice 60
+
+sound t_8
+  tone 260>90 for 1.1 shake 2x9 fall 1 volume 80
+  hit ice 150 for .7 volume 60
+  in ice 150
+
+sound t_9
+  scrape ice 1700 for 1 speed .2>1.4>.6 hard 80
+
+sound t_10
+  drip 1500 for .5
+  in ice 130
+
+sound t_11
+  creature beast mood angry volume 90 +metallic:20
+  debris ice 300..1500 for 1.4 rate 20 volume 40
+  in ice 60
+
+sound q_metal_step
+  hit metal 480 for 0.11 at 0,0.42 hard 35 volume 60
+  tone 90>55 for .1 at 0,0.42 fall .08 volume 55
+  scrape metal 960 for .12 at .02,0.44 volume 30
+
+sound q_metal_hit
+  hit metal 672 for 0.28 hard 35 volume 90
+  crunch for .2 rate 700 size 900..4000 level 1>.3>0 volume 45
+
+sound q_metal_break
+  break metal big for 1.5 volume 100
+  creak metal 480 for .5 speed 40>160 volume 45
+
+sound q_stone_step
+  hit stone 260 for 0.03 at 0,0.42 hard 35 volume 60
+  tone 90>55 for .1 at 0,0.42 fall .08 volume 55
+  noise pink for .14 at 0,0.42 band 200..1600 fall .1 volume 60
+  bubbles for .15 at .03,0.45 rate 60 size 300..800 volume 18
+
+sound q_stone_hit
+  hit stone 364 for 0.07 hard 35 volume 90
+  noise pink for .12 band 200..1400 fall .1 volume 75
+
+sound q_stone_break
+  break stone big for 1.5 volume 100
+
+sound q_ice_step
+  hit ice 620 for 0.20 at 0,0.42 hard 85 volume 60
+  tone 90>55 for .1 at 0,0.42 fall .08 volume 55
+  crunch for .22 at .02,0.44 rate 500 size 1200..5500 level 1>.3>0 volume 40
+
+sound q_ice_hit
+  hit ice 868 for 0.50 hard 85 volume 90
+  debris ice 1200..3500 for .5 rate 22 last .06 volume 35
+
+sound q_ice_break
+  break ice big for 1.5 volume 100
+
+sound paw
+  tone 100>58 for .11 fall .09 volume 60
+  crunch for .16 rate 900 size 500..3500 level 1>.4>0 volume 55
+
+sound a_walk
+  use paw at 0.265 pitch 1.12 volume 71
+  use paw at 0.509 pitch 1.12 volume 73
+  use paw at 0.737 pitch 0.95 volume 74
+  use paw at 0.95 pitch 0.95 volume 75
+  use paw at 1.153 pitch 1.12 volume 76
+  use paw at 1.345 pitch 1.12 volume 78
+  use paw at 1.529 pitch 0.95 volume 79
+  use paw at 1.705 pitch 0.95 volume 80
+  use paw at 1.875 pitch 1.12 volume 81
+  use paw at 2.039 pitch 1.12 volume 82
+  use paw at 2.197 pitch 0.95 volume 83
+  use paw at 2.351 pitch 0.95 volume 84
+  use paw at 2.5 pitch 1.12 volume 85
+  use paw at 2.645 pitch 1.12 volume 85
+  use paw at 2.786 pitch 0.95 volume 86
+  use paw at 2.924 pitch 0.95 volume 87
+  use paw at 3.059 pitch 1.12 volume 88
+  use paw at 3.19 pitch 1.12 volume 89
+  use paw at 3.319 pitch 0.95 volume 89
+  use paw at 3.445 pitch 0.95 volume 90
+  use paw at 3.569 pitch 1.12 volume 91
+  use paw at 3.69 pitch 1.12 volume 92
+  use paw at 3.809 pitch 0.95 volume 92
+  use paw at 3.926 pitch 0.95 volume 93
+  use paw at 4.041 pitch 1.12 volume 94
+  use paw at 4.154 pitch 1.12 volume 94
+  use paw at 4.265 pitch 0.95 volume 95
+  use paw at 4.375 pitch 0.95 volume 96
+  use paw at 4.483 pitch 1.12 volume 96
+  use paw at 4.589 pitch 1.12 volume 97
+  use paw at 4.694 pitch 0.95 volume 98
+  use paw at 4.797 pitch 0.95 volume 98
+  use paw at 4.899 pitch 1.12 volume 99
+
+sound moon_blade
+  whoosh 350>3200>500 for 0.42 volume 95
+  whoosh 120>700>150 for 0.4 volume 60
+  hit metal 390 for 0.7 at 0.17 hard 45 volume 45
+  hit metal 1180 for 1.3 at 0.17 hard 85 volume 60
+  hit metal 2210 for 0.8 at 0.172 hard 95 volume 30
+  notes C6 E6 G6 C7 every 0.055 with glass for 0.9 at 0.24 hard 30 volume 24
+  in hall 80
+
+sound coin
+  hit coin 2350 for 0.35 hard 90 volume 80
+  hit coin 2380 for 0.9 at 0.085 hard 95 volume 95
+  hit coin 2360 for 0.3 at 0.19 hard 80 volume 28
+  in small 70
+
+sound explosion
+  noise white for 0.05 band 1500..15000 fall 0.06 volume 170
+  tone 170>60>34 for 1.6 fall 1.5 drive 45 volume 120
+  noise brown for 2.6 band 25..5000>900>250 fall 2.2 drive 40 volume 130
+  noise pink for 1.6 band 400..6000>1500 rise 0.03 fall 1.1 shake 45x14 volume 70
+  debris stone 300..2200 for 2.6 at 0.3 rate 40 hard 85 volume 75
+  in cave 45
+
+sound portal
+  tone 55 for 8 wave wide band 60..700>2600>600>2000>700 notch 2 volume 60
+  tone 82.5 for 8 wave wide band 160..1600 shake 1x3 notch 3 volume 40
+  throat for 8 pitch 220 mouth u>o>i>u>o breath 95 size 1.3 level .3>1>.4>1>.3 volume 60 in cave
+  notes C6 G5 D6 A5 E6 B5 C6 every 0.9 with glass for 2.4 hard 25 volume 24
+  loop 1.5
+
+sound fire
+  flame for 9 volume 60
+  crackle for 9 rate 26 volume 85
+  debris wood 500..2200 for 8.5 rate 1.4 last .06 hard 90 volume 60
+  loop 1
+
+sound wind
+  wind for 12 rate 55 volume 100
+  loop 2
+
+sound click
+  hit wood 820 for 0.09 hard 55 volume 90
+  hit glass 2600 for 0.12 at 0.004 hard 40 volume 22
+  in small 25
+
+sound level_up
+  notes G5 C6 E6 G6 every 0.085 with bell for 1.3 hard 55 volume 70
+  notes C4 G4 C5 E5 G5 every 0.012 with string for 2.4 at 0.34 hard 45 volume 75
+  notes C7 E7 G7 C7 E7 G7 every 0.05 with glass for 0.9 at 0.4 hard 20 volume 16
+  noise white for 1.5 at 0.3 band 6000..14000 rise 0.12 fall 1.2 volume 9
+  in hall 95
+
+sound snow_step
+  crunch for 0.34 rate 1500 level .1>1>.35>.8>.15>0 size 900..5200 volume 95
+  noise pink for 0.32 band 350..2600>1300 level 0>1>.3>.6>0 shake 45x70 volume 42
+  tone 90>55 for 0.1 fall 0.09 volume 30
+
+sound roar
+  throat for 2.3 pitch 58>105>118>92>50 mouth m>o>a>a>o>u size 1.75 rough 85 breath 38 jitter 5 level 0>.8>1>.9>.5>0 drive 26 volume 110
+  throat for 2.2 pitch 118>205>228>180>105 at 0.03 mouth o>a>e>a>o size 1.35 rough 95 breath 55 jitter 7 level 0>.5>1>.7>.2>0 volume 45
+  noise pink for 2.2 band 250..3500>1800 level 0>.5>1>.6>.2>0 shake 40x35 volume 22
+  in cave 70
+
+sound snow_walk
+  use snow_step at 0 volume 100
+  use snow_step at 0.62 pitch 0.9 volume 90
+  use snow_step at 1.2 pitch 1.04 volume 100
+  use snow_step at 1.84 pitch 0.94 volume 92
+
+sound ice_body
+  debris ice 300..2400 for 2.4 rate 60 volume 100
+  crunch for 2.4 rate 900 size 500..4000 level 1>.8>1 volume 60
+
+sound snow_beast
+  use snow_walk pitch 0.42 volume 80
+  tone 62>38 for 0.3 at 0.1,1.57,2.95,4.47 fall 0.28 volume 85
+  throat for 3.6 at 0.25 pitch 48>60>52>58>44 mouth m>u>o>u>m size 2 rough 90 breath 60 shaped snow_walk:65 volume 45
+  throat for 2.5 at 3.9 pitch 55>112>126>96>46 mouth m>o>a>a>o>u size 1.9 rough 92 breath 45 jitter 6 level 0>.8>1>.9>.5>0 through ice_body:55 drive 28 volume 125
+  grains snow_step for 2.3 at 4 rate 110 size .05 pitch .5..1.6 level 0>.6>1>.6>0 volume 34
+  wind for 7.5 rate 40 volume 20
+  in cave 45
+
+sound avalanche
+  grains snow_step for 5.5 rate 240 size .09 pitch .18..1.1 level 0>.25>.7>1>.8>.35>0 volume 100
+  grains snow_step for 5.5 rate 90 size .2 pitch .08...3 level 0>.4>1>1>.7>.3>0 drive 12 volume 95
+  debris ice 160..900 for 5 at 0.8 rate 16 level .3>1>.6>0 volume 40
+  noise brown for 5.5 band 28..160>420>200 level 0>.4>1>1>.6>0 volume 80
+  in forest
+
+sound fire_blade
+  use moon_blade pitch 0.8 volume 70
+  use fire for 1.5 skip 1 through moon_blade:35 level .2>1>.7>.4>0 volume 70
+  flame for 1.3 at 0.08 band 60..3500>700 level 0>1>.6>.3>0 drive 15 volume 85
+  crackle for 1.1 at 0.25 rate 60 level 1>.5>0 volume 45
+
+sound thunder_voice
+  use roar pitch 0.72 through explosion:75 volume 120
+  use explosion at 0.05 pitch 0.6 volume 60
+  in cave 60
+
+sound bell_back
+  hit bell 415 for 2.4 hard 40 reverse volume 100
+
+sound ghost
+  throat for 5 pitch 233>262>220>247>208 mouth u>o>a>o>u>i>u vibrato .35x5.2 breath 60 size 1.05 level 0>.7>1>.6>.9>0 through wind:45 volume 70
+  throat for 5 at 0.3 pitch 350>392>330>370>311 mouth o>u>o>u vibrato .3x4.6 breath 85 level 0>.4>.8>.5>.6>0 volume 30
+  use wind for 5.3 pitch 1.2 level 0>1>.7>1>0 volume 30
+  use bell_back at 2.6 volume 26
+  in cave 130

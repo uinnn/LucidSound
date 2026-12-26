@@ -33,7 +33,8 @@ kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
 
 tasks.test {
   useJUnitPlatform()
-  for (name in listOf("wavs", "quality")) System.getProperty(name)?.let { systemProperty(name, it) }
+  maxHeapSize = "3g"
+  for (name in listOf("wavs", "quality", "out", "takes", "guide")) System.getProperty(name)?.let { systemProperty(name, it) }
 }
 
 publishing {
@@ -41,4 +42,10 @@ publishing {
     artifactId = "sound-library"
     from(components["java"])
   }
+}
+
+tasks.register<JavaExec>("sounds") {
+  description = "Writes the .ogg files of a file of sounds"
+  classpath = sourceSets["main"].runtimeClasspath
+  mainClass = "net.vernearth.sound.ToolKt"
 }

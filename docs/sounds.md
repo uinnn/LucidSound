@@ -1,0 +1,222 @@
+# Words of the sounds
+
+Written by `Guide.markdown()`. Do not edit by hand: run `./gradlew test -Dguide=write`.
+
+A sound is a list of lines. Each line is a **layer**, and all of them play together. After them come the lines that change the whole sound.
+
+```
+sound frost_beast
+  throat for 2 pitch 58>118>50 mouth m>a>u size 1.8 rough 85   // two slashes start a note
+  hit ice 900 at 0.4,0.9 weight heavy volume 40 +echo:30
+  filter bright 30
+  in cave 70
+```
+
+- `a>b>c` moves along the time. Notes are in Hz or as `A4`, `C#5`, `Cs5`, `Bb3`. Times are `0.5`, `0.5s` or `500ms`.
+- Each option has its own limits, and a wrong line is told with what to do. The other lines still play.
+- A sound may use others by name, and those may use others.
+
+## Layers
+
+### Basic
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `noise` | Hiss: white is sharp, brown is deep | `noise pink for 0.5 band 200..3000` |  |
+| `tone` | One note, that can move | `tone 170>60>34 for 1.6 fall 1.5` | `wave` |
+| `ring` | A body of your own: note:strength:seconds, as many as wanted | `ring 794:1:0.8 378:0.4:3 for 3` |  |
+
+### Things
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `hit` | Something is hit | `hit metal 520 for 1 hard 80` | `hard` |
+| `scrape` | Something rubs | `scrape metal 1350 for 1 speed 0.3>1.3>0.2` | `hard`, `speed` |
+| `creak` | Holds and lets go, as an old door | `creak wood 330 for 2 speed 14>48>30>85` | `hard`, `speed`, `irregular` |
+| `roll` | Something round rolls | `roll stone 210 for 3 speed 2>5>1` | `hard`, `speed` |
+| `break` | Cracks, breaks and spreads its pieces | `break glass big for 2` |  |
+| `debris` | Pieces fall, each one bounces | `debris stone 300..2200 for 2 rate 30` | `rate`, `hard`, `last` |
+| `crunch` | A crust gives way, as snow or gravel | `crunch for 0.3 rate 1500 size 900..5200` | `rate`, `size` |
+| `crackle` | Wood that snaps in the fire | `crackle for 5 rate 26` | `rate` |
+| `whoosh` | Something passes by | `whoosh 350>3200>500 for 0.4` |  |
+
+### Body
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `flap` | One beat of a wing | `flap 260 for 0.6` |  |
+| `cloth` | A cape or clothes that move | `cloth for 1` |  |
+| `chain` | Rings of a chain | `chain 1900 for 1.8 rate 55` | `rate` |
+
+### Nature
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `wind` | Each gust raises the strength and the note together | `wind for 6 rate 60` | `rate` |
+| `flame` | The breath of a fire | `flame for 5` |  |
+| `bubbles` | Air that goes up in water | `bubbles for 1.4 rate 45 size 220..900` | `rate`, `size` |
+| `drip` | One drop in water | `drip 820 for 0.4` |  |
+| `rain` | Rain on metal, leaves, tile or water | `rain leaves for 6 rate 230` | `rate` |
+| `river` | Water that runs | `river for 6` |  |
+| `splash` | Something falls in water | `splash for 1.3` |  |
+
+### Voices
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `throat` | Lungs, vocal cords and a mouth | `throat for 2 pitch 58>118>50 mouth m>a>u size 1.8 rough 85` | `pitch`, `mouth`, `size`, `rough`, `breath`, `jitter`, `vibrato` |
+| `creature` | A ready voice, with a mood | `creature wolf mood hurt` | `mood` |
+| `insect` | A wing that sings | `insect 4300 for 6 speed 5` | `speed` |
+| `bird` | A bird with its own little song | `bird 3200 for 5` |  |
+
+### Magic
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `arc` | Electricity between two points | `arc for 1.8` |  |
+| `lightning` | The crack of a bolt and its thunder | `lightning for 4.5` |  |
+| `charge` | Energy that gathers | `charge 90..900 for 1.9` |  |
+
+### Music
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `notes` | Notes one after the other | `notes C6 E6 G6 every 0.1 with bell for 1` | `every`, `hard`, `with` |
+| `pad` | Chords that stay behind | `pad Am F C G every 2` | `every`, `hard` |
+| `bass` | The low notes of chords | `bass Am Am - G every 0.4` | `every` |
+| `brass` | Horns | `brass D4 F4 A4 - every 0.5` | `every` |
+| `drum` | A rhythm: X is strong, x is weak and . is nothing | `drum kick X..xX.x. every 0.2` | `every` |
+
+### Other sounds
+
+| Layer | What it is | Example | Own options |
+|---|---|---|---|
+| `use` | Another sound inside this one | `use snow_step at 0.2 pitch 0.5` | `pitch`, `skip` |
+| `grains` | Another sound in little pieces, thrown everywhere | `grains snow_step for 5 rate 240 size 0.09 pitch 0.2..1` | `rate`, `size`, `pitch` |
+| `morph` | One sound becomes another, little by little | `morph wind scream for 4` |  |
+| `join` | One after the other, and *3 repeats: start, middle and end of a spell | `join start hold*3 end` |  |
+
+### Own options
+
+| Layer | Option | What it does | Example |
+|---|---|---|---|
+| `tone` | `wave` | The shape of the wave | `wave sine, saw, wide` |
+| `hit` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `scrape` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `scrape` | `speed` | How fast it goes along the time | `speed 0.4>1>0.6` |
+| `creak` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `creak` | `speed` | How fast it goes along the time | `speed 18>60>35>95` |
+| `creak` | `irregular` | How far from a machine it is, from 0 to 3 | `irregular 0.2` |
+| `roll` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `roll` | `speed` | How fast it goes along the time | `speed 3>5>2` |
+| `notes` | `every` | Time of each one | `every 0.5s` |
+| `notes` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `notes` | `with` | What is played | `with metal, coin, bell, glass, ice, wood, stone, string` |
+| `pad` | `every` | Time of each one | `every 0.5s` |
+| `pad` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `bass` | `every` | Time of each one | `every 0.5s` |
+| `brass` | `every` | Time of each one | `every 0.5s` |
+| `drum` | `every` | Time of each one | `every 0.5s` |
+| `crunch` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `crunch` | `size` | The smallest and the biggest | `size 900..5200` |
+| `crackle` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `debris` | `rate` | How many each second, from 0.1 to 400 | `rate 50` |
+| `debris` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `debris` | `last` | How long each piece rings | `last 0.5s` |
+| `wind` | `rate` | How much it whistles, from 0.1 to 100 | `rate 50` |
+| `bubbles` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `bubbles` | `size` | The smallest and the biggest | `size 300..1400` |
+| `rain` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `chain` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `insect` | `speed` | Calls each second, from 0.1 to 40 | `speed 5` |
+| `use` | `pitch` | Lower and slower, or higher and faster, from 0.05 to 8 | `pitch 0.5` |
+| `use` | `skip` | Time cut from the start | `skip 0.5s` |
+| `grains` | `rate` | How many each second, from 0.1 to 3000 | `rate 50` |
+| `grains` | `size` | Time of each piece | `size 0.5s` |
+| `grains` | `pitch` | The lowest and the highest piece | `pitch 0.7..1.4` |
+| `throat` | `pitch` | The melody of the voice | `pitch 200>80>120` |
+| `throat` | `mouth` | How the mouth moves | `mouth m>o>a, with a, e, i, o, u, m` |
+| `throat` | `size` | How big the head is: 1 is a person, from 0.2 to 5 | `size 1.8` |
+| `throat` | `rough` | How much it growls, from 0 to 100 | `rough 50` |
+| `throat` | `breath` | How much air, from 0 to 100 | `breath 50` |
+| `throat` | `jitter` | How unsure the voice is, from 0 to 50 | `jitter 50` |
+| `throat` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `creature` | `mood` | How it feels | `mood calm, angry, hurt, scared, tired, dying` |
+
+## Options of any layer
+
+`creature` has only `mood`, `at`, `volume`, `times`, `gap` and `under`.
+
+| Option | What it does | Example |
+|---|---|---|
+| `at` | When it starts. More than one time repeats it | `at 0.1,0.5` |
+| `for` | How long it is | `for 0.5s` |
+| `volume` | How loud it is beside the others, from 0 to 400 | `volume 50` |
+| `rise` | Time to get to full volume | `rise 0.5s` |
+| `fall` | Time to fade away | `fall 0.5s` |
+| `level` | Volume along the time | `level 0>1>0.4>0` |
+| `band` | Keeps only the notes between two, that can move | `band 200..3000>800` |
+| `shake` | How much the volume trembles, and how many times each second | `shake 30x5` |
+| `notch` | A hollow that passes through the notes, as a portal, from 0.05 to 20 | `notch 2` |
+| `drive` | Pushes until it burns, from 0 to 200 | `drive 50` |
+| `through` | Takes the body of another sound | `through other_sound:60` |
+| `shaped` | Follows the volume of another sound | `shaped other_sound:60` |
+| `in` | Where it is heard | `in cave, hall, small, forest, ice, underwater, wall` |
+| `times` | How many times it happens | `times 3 or 3..5` |
+| `gap` | Time between the times | `gap 0.1..0.4` |
+| `under` | Gets lower while another sound plays: how much, and when that one starts | `under other_sound:80@1.5` |
+| `weight` | How heavy the thing is: note, time and thump together | `weight tiny, light, normal, heavy, giant` |
+| `reverse` | Backwards | `reverse` |
+| `+filter:amount` | A filter only in this line | `+echo:40` |
+
+## Values
+
+| Kind | What it can be |
+|---|---|
+| material | metal, coin, bell, glass, ice, wood, stone, string |
+| place | cave, hall, small, forest, ice, underwater, wall |
+| creature | wolf, beast, dragon, zombie, cat |
+| mood | calm, angry, hurt, scared, tired, dying |
+| weight | tiny, light, normal, heavy, giant |
+| mouth | m>o>a, with a, e, i, o, u, m |
+| chord | Am, F, C7, Gsus, Bdim |
+
+## Lines for the whole sound
+
+They work in the order they are written.
+
+| Line | What it does |
+|---|---|
+| `in <place> 100` | Where it is heard, up to 300 |
+| `loop 0.5` | Repeats without a seam: the end melts into the start in that time |
+| `filter <name> 50` | One of the filters below, from 0 to 100 |
+| `feel <name> 50` | One of the feelings below, from 0 to 100 |
+
+## Filters
+
+**Volume:** `louder` louder · `quieter` quieter · `fade_in` starts little by little · `fade_out` ends little by little · `pulse` the volume goes up and down · `punch` the start of each hit is stronger · `squash` weak and strong parts get closer
+
+**Note:** `deeper` lower, with the same time · `higher` higher, with the same time · `faster` faster, with the same note · `slower` slower, with the same note · `vibrato` the note swings · `out_of_tune` the note gets lost · `falling` the note falls · `rising` the note rises
+
+**Balance:** `bass` more weight · `bright` more shine · `muffled` as under a blanket · `thin` without body · `warm` round and soft · `radio` an old radio · `phone` a phone · `megaphone` a megaphone
+
+**Space:** `echo` comes back some times · `cave` heard in a cave · `hall` heard in a big hall · `forest` heard in between trees · `small` heard in a small room · `underwater` heard under water · `wall` heard behind a wall · `far` far away · `near` close to the ear
+
+**Dirt:** `rough` hoarse · `burst` too much for the speaker · `tape` an old tape · `retro` an old game · `glitch` fails, repeats and turns back · `dusty` an old record
+
+**Transform:** `reverse` backwards · `robot` all in one note, as a robot · `giant` much bigger · `baby` its little child · `choir` many together · `frozen` stops in its strongest instant · `whisper` only the air · `alien` from another world · `metallic` inside a pipe · `stutter` stutters in the start · `shimmer` a magic shine around it · `ghostly` the echo comes before
+
+## Feelings
+
+| Feeling | What it does | Filters |
+|---|---|---|
+| `darker` | More somber | `deeper`, `muffled`, `cave` |
+| `heavier` | With more weight | `deeper`, `bass`, `punch` |
+| `older` | Worn by time | `tape`, `thin`, `dusty` |
+| `more_magic` | With magic around it | `shimmer`, `bright` |
+| `angrier` | With more anger | `higher`, `rough`, `burst`, `punch` |
+| `colder` | As in the ice | `thin`, `bright`, `small` |
+| `softer` | Gentle | `fade_in`, `muffled`, `warm` |
+| `sadder` | Slow and falling | `slower`, `falling`, `hall` |
+| `cuter` | Small and lovely | `baby`, `bright` |
+| `dreamy` | As in a dream | `slower`, `choir`, `shimmer`, `muffled` |
