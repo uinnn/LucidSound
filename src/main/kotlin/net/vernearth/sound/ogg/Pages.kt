@@ -40,16 +40,26 @@ internal class Pages(private val serial: Int) {
     put(sizes.size().toLong(), 1)
     page.write(sizes.toByteArray())
     page.write(body.toByteArray())
-    val bytes = page.toByteArray()
-    var check = 0
-    for (byte in bytes) check = (check shl 8) xor TABLE[(check ushr 24) xor (byte.toInt() and 255)]
-    for (i in 0..3) bytes[22 + i] = (check ushr (i * 8)).toByte()
-    out.write(bytes)
-    number++
+    write(page.toByteArray())
     time = -1
     continued = false
     sizes.reset()
     body.reset()
+  }
+
+  /** A page of another file, that only gets its new number. */
+  fun whole(page: ByteArray) {
+    for (i in 0..3) page[18 + i] = (number ushr (i * 8)).toByte()
+    write(page)
+  }
+
+  private fun write(page: ByteArray) {
+    for (i in 22..25) page[i] = 0
+    var check = 0
+    for (byte in page) check = (check shl 8) xor TABLE[(check ushr 24) xor (byte.toInt() and 255)]
+    for (i in 0..3) page[22 + i] = (check ushr (i * 8)).toByte()
+    out.write(page)
+    number++
   }
 
   fun bytes(): ByteArray = out.toByteArray()
