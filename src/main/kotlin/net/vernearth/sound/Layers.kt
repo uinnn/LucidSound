@@ -23,6 +23,8 @@ internal class Work(val size: Int, val long: Double, val dice: Dice, val words: 
   fun drift(rate: Double, size: Int = this.size) = drift(size, rate, dice)
   fun hiss(kind: Hiss = Hiss.WHITE, size: Int = this.size) = hiss(size, dice, kind)
   fun sound(name: String) = book(name)
+  /** How far from its first note a phrase is at each instant, in semitones, when an instrument slides. */
+  var way: DoubleArray? = null
 
   /** Many small sounds: few are strong and most are weak, as in nature. */
   inline fun scatter(rate: Double, much: (Double) -> Double = { 1.0 }, make: (z: Double) -> DoubleArray): DoubleArray {
@@ -336,12 +338,13 @@ internal object Layers {
       }
     }
     layer("drum", "A rhythm: X is strong, x is weak and . is nothing", "kick X..xX.x. every 0.2", Kind.DRUM, Kind.PATTERN) {
-      each(words[1].length, 0.45) { i, k ->
+      each(words[1].length, Drums.long(words[0])) { i, k ->
         val beat = words[1][i]
         if (beat == '.') return@each null
         val x = when (words[0]) {
           "kick" -> { val turn = turns(k) { 46 + 120 * exp(-seconds(it) * 38) }; sound(k) { val t = seconds(it); wave(turn[it]) * exp(-t * 9) + 0.3 * dice.normal() * exp(-t * 400) } }
           "snare" -> hiss(size = k).above(900.0).change { v, n -> val t = seconds(n); v * exp(-t * 17) * 0.6 + wave(185 * t) * exp(-t * 24) }
+          in Drums.MORE -> Drums.hit(this, words[0], k)
           "hat" -> hiss(size = k).above(7000.0).change { v, n -> v * exp(-seconds(n) * 60) }
           else -> { val turn = turns(k) { 78 + 60 * exp(-seconds(it) * 20) }; hiss(size = k).below(900.0).change { v, n -> val t = seconds(n); wave(turn[n]) * exp(-t * 7) + 0.2 * v * exp(-t * 50) } }
         }

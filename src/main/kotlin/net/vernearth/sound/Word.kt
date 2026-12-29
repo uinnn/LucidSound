@@ -26,7 +26,7 @@ enum class Kind(val example: String, private val check: (String) -> Boolean) {
   CREATURE("wolf, beast, dragon, zombie, cat", { it in Voice.WHO }),
   MOOD("calm, angry, hurt, scared, tired, dying", { it in Voice.MOOD }),
   CHORD("Am, F, C7, Gsus, Bdim", { it == "-" || chord(it, 3) != null }),
-  DRUM("kick, snare, hat, tom", { it in Things.DRUM }),
+  DRUM(Things.DRUM.joinToString(), { it in Things.DRUM }),
   PATTERN("X..xX.x.", { it.all { c -> c in "Xx." } }),
   RING("440:1:0.8", { text -> text.split(':').let { it.size == 3 && it.all { n -> (n.toDoubleOrNull() ?: -1.0) > 0 } } }),
   SOUND("other_sound", { true }), MANY_SOUNDS("other_sound*3", { it.substringAfter('*', "1").toIntOrNull().let { n -> n != null && n in 1..50 } }),
@@ -44,7 +44,7 @@ internal object Things {
   val SIZE = mapOf("small" to 0.7, "big" to 1.6, "huge" to 2.6)
   val WEIGHT = mapOf("tiny" to 0.35, "light" to 0.6, "normal" to 1.0, "heavy" to 2.2, "giant" to 4.5)
   val SURFACE = mapOf("metal" to Triple(1500.0, 9000.0, 0.05), "leaves" to Triple(500.0, 3200.0, 0.12), "tile" to Triple(1100.0, 8000.0, 0.07), "water" to Triple(900.0, 7000.0, 0.06))
-  val DRUM = listOf("kick", "snare", "hat", "tom")
+  val DRUM = listOf("kick", "snare", "hat", "tom") + Drums.MORE
 }
 
 private val SCALE = mapOf('C' to 0, 'D' to 2, 'E' to 4, 'F' to 5, 'G' to 7, 'A' to 9, 'B' to 11)
@@ -89,7 +89,7 @@ internal object Options {
   private val IRREGULAR = Option("irregular", "How far from a machine it is", Kind.NUMBER, 0.0, 3.0, "0.2")
   private val PLAYED = listOf(EVERY, HARD, Option("last", "How long each note rings", Kind.TIME, example = "2s"), Option("strum", "Time between the notes of a chord", Kind.TIME, example = "0.03"),
     Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5"), Option("amp", "The amplifier", Kind.AMP, example = "warm"),
-    Option("chorus", "How much it swims", Kind.NUMBER), Option("mute", "The hand over the strings", Kind.NUMBER)).associateBy { it.name }
+    Option("slide", "Joins the notes that touch, and how long it takes from one to the other", Kind.TIME, example = "0.05"), Option("chorus", "How much it swims", Kind.NUMBER), Option("mute", "The hand over the strings", Kind.NUMBER)).associateBy { it.name }
   /** The ones of each layer. */
   val OWN: Map<String, List<Option>> = mapOf(
     "tone" to listOf(Option("wave", "The shape of the wave", Kind.WAVE)), "hit" to listOf(HARD), "scrape" to listOf(HARD, speed("0.4>1>0.6")),

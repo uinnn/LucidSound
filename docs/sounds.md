@@ -100,19 +100,42 @@ sound frost_beast
 | `piano` | Hammers over three strings | `piano C4+E4+G4 - E5 D5 C5 every 0.3` | `every`, `hard`, `last`, `strum` |
 | `electric_piano` | Soft bells inside an amplifier | `electric_piano Am F C G every 1` | `every`, `hard`, `last`, `strum` |
 | `harpsichord` | Plucked by a feather, always with the same strength | `harpsichord D4 F4 A4 D5 C#5 A4 every 0.18` | `every`, `hard`, `last`, `strum` |
-| `violin` | A bow over the smallest strings | `violin A4 ~ B4 C5 ~ ~ every 0.3` | `every`, `hard`, `vibrato` |
-| `cello` | Deep and close to a voice | `cello D3 ~ ~ F3 A3 ~ every 0.4` | `every`, `hard`, `vibrato` |
-| `contrabass` | The biggest one with a bow | `contrabass E2 ~ ~ ~ G2 ~ every 0.4` | `every`, `hard`, `vibrato` |
-| `flute` | Air over a hole | `flute D5 E5 F#5 ~ A5 ~ every 0.3` | `every`, `hard`, `vibrato` |
-| `clarinet` | Hollow: almost only the odd harmonics | `clarinet E4 ~ G4 A4 ~ ~ every 0.3` | `every`, `hard`, `vibrato` |
-| `oboe` | Thin and nasal | `oboe A4 ~ G4 F4 ~ ~ every 0.3` | `every`, `hard`, `vibrato` |
-| `trumpet` | The harder, the brighter | `trumpet G4 G4 C5 ~ ~ ~ every 0.25` | `every`, `hard`, `vibrato` |
-| `saxophone` | Hoarse and warm | `saxophone F4 ~ A4 C5 ~ ~ every 0.3` | `every`, `hard`, `vibrato` |
+| `violin` | A bow over the smallest strings | `violin A4 ~ B4 C5 ~ ~ every 0.3 slide 0.05` | `every`, `hard`, `vibrato`, `slide` |
+| `cello` | Deep and close to a voice | `cello D3 ~ ~ F3 A3 ~ every 0.4 slide 0.06` | `every`, `hard`, `vibrato`, `slide` |
+| `contrabass` | The biggest one with a bow | `contrabass E2 ~ ~ ~ G2 ~ every 0.4` | `every`, `hard`, `vibrato`, `slide` |
+| `flute` | Air over a hole | `flute D5 E5 F#5 ~ A5 ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
+| `clarinet` | Hollow: almost only the odd harmonics | `clarinet E4 ~ G4 A4 ~ ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
+| `oboe` | Thin and nasal | `oboe A4 ~ G4 F4 ~ ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
+| `trumpet` | The harder, the brighter | `trumpet G4 G4 C5 ~ ~ ~ every 0.25` | `every`, `hard`, `vibrato`, `slide` |
+| `saxophone` | Hoarse and warm | `saxophone F4 ~ A4 C5 ~ ~ every 0.3 slide 0.04` | `every`, `hard`, `vibrato`, `slide` |
 | `organ` | Pipes that never breathe | `organ Am ~ F ~ every 0.8` | `every`, `hard`, `vibrato` |
-| `accordion` | Two reeds that do not agree | `accordion Am ~ E4 F4 E4 ~ every 0.3` | `every`, `hard`, `vibrato` |
+| `accordion` | Two reeds that do not agree | `accordion Am ~ E4 F4 E4 ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
 | `marimba` | Bars of wood over pipes | `marimba C4 E4 G4 E4 A4 G4 every 0.2` | `every`, `hard`, `last`, `strum` |
 | `vibraphone` | Bars of metal, with a fan that turns | `vibraphone Am ~ E5 C5 every 0.5` | `every`, `hard`, `last`, `strum` |
 | `music_box` | A little comb of steel | `music_box E6 C6 G5 C6 E6 ~ every 0.25` | `every`, `hard`, `last`, `strum` |
+| `viola` | Between the violin and the cello | `viola D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05` | `every`, `hard`, `vibrato`, `slide` |
+| `strings` | Many bows together | `strings Dm ~ Bb ~ F ~ C ~ every 0.7` | `every`, `hard`, `vibrato`, `slide` |
+| `pizzicato` | The violin played with a finger | `pizzicato D4 A4 F4 A4 E4 A4 every 0.2` | `every`, `hard`, `last`, `strum` |
+| `mandolin` | Pairs of steel strings | `mandolin A4 ~ C5 A4 G4 E4 every 0.18` | `every`, `hard`, `last`, `strum` |
+| `lute` | Old and soft | `lute D3+A3 D4 F4 E4 D4 A3 every 0.3` | `every`, `hard`, `last`, `strum` |
+| `sitar` | The bridge buzzes with the string | `sitar D4 ~ E4 F4 ~ D4 every 0.3` | `every`, `hard`, `last`, `strum` |
+| `koto` | Silk over a long box | `koto D4 E4 G4 A4 C5 ~ every 0.25` | `every`, `hard`, `last`, `strum` |
+| `recorder` | A simple pipe of wood | `recorder D5 F5 E5 D5 C5 ~ every 0.28` | `every`, `hard`, `vibrato`, `slide` |
+| `pan_flute` | More air than note | `pan_flute A4 C5 D5 ~ C5 A4 every 0.35` | `every`, `hard`, `vibrato`, `slide` |
+| `whistle` | Someone who walks alone | `whistle A5 ~ G5 A5 D6 ~ every 0.28 slide 0.09` | `every`, `hard`, `vibrato`, `slide` |
+| `bagpipe` | Loud, and never stops to breathe | `bagpipe A4 ~ B4 D5 B4 A4 every 0.25` | `every`, `hard`, `vibrato`, `slide` |
+| `harmonica` | Small reeds between the hands | `harmonica G4+B4 ~ A4 G4 D4+G4 ~ every 0.35` | `every`, `hard`, `vibrato`, `slide` |
+| `french_horn` | Round and far | `french_horn D4 ~ A4 ~ G4 F4 every 0.35` | `every`, `hard`, `vibrato`, `slide` |
+| `trombone` | Slides from note to note | `trombone Bb2 ~ F3 ~ D3 ~ every 0.35 slide 0.12` | `every`, `hard`, `vibrato`, `slide` |
+| `tuba` | The ground of the brass | `tuba D2 - A2 - D2 F2 every 0.35` | `every`, `hard`, `vibrato`, `slide` |
+| `choir` | Many people singing "ah" | `choir Dm ~ Bb ~ F ~ C ~ every 0.7` | `every`, `hard`, `vibrato`, `slide` |
+| `celesta` | A piano of little bells | `celesta D5 F5 A5 G5 E5 ~ every 0.22` | `every`, `hard`, `last`, `strum` |
+| `glockenspiel` | Bright bars of steel | `glockenspiel D6 A5 F5 A5 D6 ~ every 0.2` | `every`, `hard`, `last`, `strum` |
+| `xylophone` | Dry bars of hard wood | `xylophone D5 E5 F5 A5 F5 D5 every 0.14` | `every`, `hard`, `last`, `strum` |
+| `tubular_bells` | The bells of a tower, indoors | `tubular_bells D4 ~ A4 ~ F4 ~ every 0.5` | `every`, `hard`, `last`, `strum` |
+| `kalimba` | Tongues of metal under the thumbs | `kalimba D4 A4 F4 C5 A4 D5 every 0.2` | `every`, `hard`, `last`, `strum` |
+| `steel_drum` | A pan from the islands | `steel_drum D4 F4 A4 G4 E4 ~ every 0.22` | `every`, `hard`, `last`, `strum` |
+| `timpani` | Drums with a note | `timpani D2 - D2 A2 D2 ~ every 0.25` | `every`, `hard`, `last`, `strum` |
 
 ### Other sounds
 
@@ -211,33 +234,42 @@ sound frost_beast
 | `violin` | `every` | Time of each one | `every 0.5s` |
 | `violin` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `violin` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `violin` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `cello` | `every` | Time of each one | `every 0.5s` |
 | `cello` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `cello` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `cello` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `contrabass` | `every` | Time of each one | `every 0.5s` |
 | `contrabass` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `contrabass` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `contrabass` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `flute` | `every` | Time of each one | `every 0.5s` |
 | `flute` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `flute` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `flute` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `clarinet` | `every` | Time of each one | `every 0.5s` |
 | `clarinet` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `clarinet` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `clarinet` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `oboe` | `every` | Time of each one | `every 0.5s` |
 | `oboe` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `oboe` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `oboe` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `trumpet` | `every` | Time of each one | `every 0.5s` |
 | `trumpet` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `trumpet` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `trumpet` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `saxophone` | `every` | Time of each one | `every 0.5s` |
 | `saxophone` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `saxophone` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `saxophone` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `organ` | `every` | Time of each one | `every 0.5s` |
 | `organ` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `organ` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
 | `accordion` | `every` | Time of each one | `every 0.5s` |
 | `accordion` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `accordion` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `accordion` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
 | `marimba` | `every` | Time of each one | `every 0.5s` |
 | `marimba` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `marimba` | `last` | How long each note rings | `last 2s` |
@@ -250,6 +282,98 @@ sound frost_beast
 | `music_box` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `music_box` | `last` | How long each note rings | `last 2s` |
 | `music_box` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `viola` | `every` | Time of each one | `every 0.5s` |
+| `viola` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `viola` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `viola` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `strings` | `every` | Time of each one | `every 0.5s` |
+| `strings` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `strings` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `strings` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `pizzicato` | `every` | Time of each one | `every 0.5s` |
+| `pizzicato` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `pizzicato` | `last` | How long each note rings | `last 2s` |
+| `pizzicato` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `mandolin` | `every` | Time of each one | `every 0.5s` |
+| `mandolin` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `mandolin` | `last` | How long each note rings | `last 2s` |
+| `mandolin` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `lute` | `every` | Time of each one | `every 0.5s` |
+| `lute` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `lute` | `last` | How long each note rings | `last 2s` |
+| `lute` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `sitar` | `every` | Time of each one | `every 0.5s` |
+| `sitar` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `sitar` | `last` | How long each note rings | `last 2s` |
+| `sitar` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `koto` | `every` | Time of each one | `every 0.5s` |
+| `koto` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `koto` | `last` | How long each note rings | `last 2s` |
+| `koto` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `recorder` | `every` | Time of each one | `every 0.5s` |
+| `recorder` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `recorder` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `recorder` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `pan_flute` | `every` | Time of each one | `every 0.5s` |
+| `pan_flute` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `pan_flute` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `pan_flute` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `whistle` | `every` | Time of each one | `every 0.5s` |
+| `whistle` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `whistle` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `whistle` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `bagpipe` | `every` | Time of each one | `every 0.5s` |
+| `bagpipe` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `bagpipe` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `bagpipe` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `harmonica` | `every` | Time of each one | `every 0.5s` |
+| `harmonica` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `harmonica` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `harmonica` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `french_horn` | `every` | Time of each one | `every 0.5s` |
+| `french_horn` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `french_horn` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `french_horn` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `trombone` | `every` | Time of each one | `every 0.5s` |
+| `trombone` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `trombone` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `trombone` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `tuba` | `every` | Time of each one | `every 0.5s` |
+| `tuba` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `tuba` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `tuba` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `choir` | `every` | Time of each one | `every 0.5s` |
+| `choir` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `choir` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `choir` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `celesta` | `every` | Time of each one | `every 0.5s` |
+| `celesta` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `celesta` | `last` | How long each note rings | `last 2s` |
+| `celesta` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `glockenspiel` | `every` | Time of each one | `every 0.5s` |
+| `glockenspiel` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `glockenspiel` | `last` | How long each note rings | `last 2s` |
+| `glockenspiel` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `xylophone` | `every` | Time of each one | `every 0.5s` |
+| `xylophone` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `xylophone` | `last` | How long each note rings | `last 2s` |
+| `xylophone` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `tubular_bells` | `every` | Time of each one | `every 0.5s` |
+| `tubular_bells` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `tubular_bells` | `last` | How long each note rings | `last 2s` |
+| `tubular_bells` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `kalimba` | `every` | Time of each one | `every 0.5s` |
+| `kalimba` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `kalimba` | `last` | How long each note rings | `last 2s` |
+| `kalimba` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `steel_drum` | `every` | Time of each one | `every 0.5s` |
+| `steel_drum` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `steel_drum` | `last` | How long each note rings | `last 2s` |
+| `steel_drum` | `strum` | Time between the notes of a chord | `strum 0.03` |
+| `timpani` | `every` | Time of each one | `every 0.5s` |
+| `timpani` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `timpani` | `last` | How long each note rings | `last 2s` |
+| `timpani` | `strum` | Time between the notes of a chord | `strum 0.03` |
 
 ## Options of any layer
 
