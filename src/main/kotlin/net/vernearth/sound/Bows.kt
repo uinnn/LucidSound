@@ -18,11 +18,9 @@ internal object Bows {
    */
   class Way(val real: Double, val press: Double, val place: Double, val hair: Double, val rise: Double, val top: Double, val vibrato: Double, val swell: Double, val air: Double)
   val WAYS = linkedMapOf(
-    "wood" to Way(0.0, 0.5, 0.13, 0.10, 0.10, 6000.0, 0.22, 0.25, 1.0),
     "string" to Way(1.0, 0.74, 0.135, 0.05, 0.07, 6500.0, 0.20, 0.15, 1.0),
     "soft" to Way(1.0, 0.5, 0.17, 0.035, 0.16, 2900.0, 0.16, 0.35, 1.3),
     "singing" to Way(0.5, 0.74, 0.14, 0.04, 0.11, 5000.0, 0.34, 0.5, 1.5),
-    "close" to Way(1.0, 0.75, 0.10, 0.16, 0.045, 8000.0, 0.18, 0.15, 0.35),
   )
   /** The first notes of each box, as note, strength and how long it rings, and where the bridge shines. */
   private class Box(val shine: Double, val notes: List<Triple<Double, Double, Double>>)
@@ -45,13 +43,15 @@ internal object Bows {
   }
 
   fun box(work: Work, name: String, y: DoubleArray): DoubleArray {
-    val way = WAYS[work.options["bow"]]!!
+    val way = of(work)
     return y.through(RINGS[name]!!).below(way.top).below(min(16000.0, way.top * 2.2), 1)
   }
-  fun air(work: Work): Double? = WAYS[work.options["bow"]]?.air
+  /** `string` is the usual one. */
+  private fun of(work: Work) = WAYS[work.options["bow"] ?: "string"]!!
+  fun air(work: Work): Double = of(work).air
 
   fun play(work: Work, hz: Double, held: Double): DoubleArray = with(work) {
-    val style = WAYS[options["bow"]]!!
+    val style = of(this)
     val fall = 0.22
     val size = samples(held + fall)
     val path = way

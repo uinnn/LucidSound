@@ -50,7 +50,7 @@ internal object Instruments {
     }
     val end = out.indexOfLast { abs(it) > 1e-5 } + 1
     val y = instrument.finish(this, out.copyOf(max(end, 64)))
-    if (instrument.name in PLAIN) y else y.breathing(Bows.air(this) ?: 1.0)
+    if (instrument.name in PLAIN) y else y.breathing(if ("bow" in instrument.options) Bows.air(this) else 1.0)
   }
   /** These are liked as they are, clean and close. */
   private val PLAIN = setOf("bass_guitar", "pizzicato", "electric_piano", "celesta")
@@ -172,8 +172,6 @@ internal object Instruments {
     return body(rest, *peaks, *Array(34) { Peak(from * (6500 / from).pow((it + random.nextDouble()) / 34), 0.07 + 0.05 * random.nextDouble(), if (it % 2 == 0) 0.55 else -0.22) })
   }
 
-  private fun bowed(name: String, plain: Work.(DoubleArray) -> DoubleArray): Work.(DoubleArray) -> DoubleArray = { if ("bow" in options) Bows.box(this, name, it) else plain(it) }
-
   /** Two copies that come a little late, and never by the same time. */
   private fun DoubleArray.chorus(much: Double): DoubleArray {
     if (much <= 0) return this
@@ -214,8 +212,8 @@ internal object Instruments {
       bar(hz, last, 0.02, Triple(1.0, 1.0, 1.0), Triple(2.0, 0.22, 0.6), Triple(3.0, 0.07, 0.4), Triple(7.0, 0.10, 0.12), Triple(14.0, 0.05, 0.05))
     },
     Instrument("harpsichord", "Plucked by a feather, always with the same strength", "D4 F4 A4 D5 C#5 A4 every 0.18", PLUCK, 2.2, body(0.7, Peak(1500.0, 1.0, 0.5))) { hz, held, last -> string(hz, held, last, 0.06, 9500.0, 0.35, 0.00002, many = 2, touch = 0.1) },
-    Instrument("violin", "A bow over the smallest strings", "A4 ~ B4 C5 ~ ~ every 0.3 slide 0.05", KEPT + "bow", finish = bowed("violin", grained(0.35, 7, 300.0, Peak(280.0, 0.3, 0.6), Peak(460.0, 0.3, 0.7), Peak(2700.0, 0.6, 0.6)))) { hz, held, _ -> if ("bow" in options) Bows.play(this, hz, held) else kept(hz, held, 0.10, 0.14, { 1.0 / it }, 0.10, 5.0, 0.24, 0.12, 0.7) },
-    Instrument("cello", "Deep and close to a voice", "D3 ~ ~ F3 A3 ~ every 0.4 slide 0.06", KEPT + "bow", finish = bowed("cello", grained(0.4, 11, 160.0, Peak(110.0, 0.4, 0.7), Peak(220.0, 0.4, 0.7), Peak(600.0, 0.6, 0.35)))) { hz, held, _ -> if ("bow" in options) Bows.play(this, hz, held) else kept(hz, held, 0.13, 0.18, { 1.0 / it }, 0.08, 6.0, 0.2, 0.1, 0.7) },
+    Instrument("violin", "A bow over the smallest strings", "A4 ~ B4 C5 ~ ~ every 0.3 slide 0.05", KEPT + "bow", finish = { Bows.box(this, "violin", it) }) { hz, held, _ -> Bows.play(this, hz, held) },
+    Instrument("cello", "Deep and close to a voice", "D3 ~ ~ F3 A3 ~ every 0.4 slide 0.06", KEPT + "bow", finish = { Bows.box(this, "cello", it) }) { hz, held, _ -> Bows.play(this, hz, held) },
     Instrument("contrabass", "The biggest one with a bow", "E2 ~ ~ ~ G2 ~ every 0.4", KEPT, finish = grained(0.45, 13, 110.0, Peak(80.0, 0.5, 0.8), Peak(170.0, 0.4, 0.6))) { hz, held, _ -> kept(hz, held, 0.17, 0.22, { 1.0 / it }, 0.10, 7.0, 0.1, 0.1, 0.7) },
     Instrument("flute", "Air over a hole", "D5 E5 F#5 ~ A5 ~ every 0.3", KEPT) { hz, held, _ -> kept(hz, held, 0.06, 0.09, table(1.0, 0.42, 0.2, 0.06, 0.035), 0.22, 3.0, 0.13, 0.2, 0.3) },
     Instrument("clarinet", "Hollow: almost only the odd harmonics", "E4 ~ G4 A4 ~ ~ every 0.3", KEPT) { hz, held, _ -> kept(hz, held, 0.05, 0.08, table(1.0, 0.04, 0.55, 0.05, 0.32, 0.07, 0.18, 0.07, 0.10), 0.03, vibrato = 0.03) },
@@ -230,7 +228,7 @@ internal object Instruments {
     Instrument("marimba", "Bars of wood over pipes", "C4 E4 G4 E4 A4 G4 every 0.2", PLUCK, 1.0) { hz, _, last -> bar(hz, last, 0.12, Triple(1.0, 1.0, 1.0), Triple(3.93, 0.22, 0.25), Triple(9.3, 0.07, 0.08)) },
     Instrument("vibraphone", "Bars of metal, with a fan that turns", "Am ~ E5 C5 every 0.5", PLUCK, 4.0, { y -> y.change { v, i -> v * (0.8 + 0.2 * sin(2 * PI * 5 * seconds(i))) } }) { hz, _, last -> bar(hz, last, 0.03, Triple(1.0, 1.0, 1.0), Triple(3.98, 0.18, 0.4), Triple(10.0, 0.05, 0.12)) },
     Instrument("music_box", "A little comb of steel", "E6 C6 G5 C6 E6 ~ every 0.25", PLUCK, 2.2, { it.above(200.0) }) { hz, _, last -> bar(hz, last, 0.05, Triple(1.0, 1.0, 1.0), Triple(2.0, 0.12, 0.6), Triple(6.27, 0.20, 0.25), Triple(17.5, 0.04, 0.08)) },
-    Instrument("viola", "Between the violin and the cello", "D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05", KEPT + "bow", finish = bowed("viola", grained(0.38, 9, 220.0, Peak(220.0, 0.3, 0.6), Peak(380.0, 0.3, 0.7)))) { hz, held, _ -> if ("bow" in options) Bows.play(this, hz, held) else kept(hz, held, 0.11, 0.15, { 1.0 / it }, 0.09, 5.0, 0.22, 0.1, 0.7) },
+    Instrument("viola", "Between the violin and the cello", "D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05", KEPT + "bow", finish = { Bows.box(this, "viola", it) }) { hz, held, _ -> Bows.play(this, hz, held) },
     Instrument("strings", "Many bows together", "Dm ~ Bb ~ F ~ C ~ every 0.7", KEPT, finish = grained(0.45, 17, 200.0, Peak(300.0, 0.6, 0.5))) { hz, held, _ -> kept(hz, held, 0.28, 0.4, { 1.0 / it }, 0.05, 5.0, 0.2, 0.05, 0.4, 5) },
     Instrument("pizzicato", "The violin played with a finger", "D4 A4 F4 A4 E4 A4 every 0.2", PLUCK, 0.55, grained(0.4, 7, 300.0, Peak(280.0, 0.3, 0.8), Peak(460.0, 0.3, 0.7))) { hz, held, last -> string(hz, held, last, 0.24, 2600.0, 1.4, touch = 0.08, real = false) },
     Instrument("mandolin", "Pairs of steel strings", "A4 ~ C5 A4 G4 E4 every 0.18", PLUCK, 1.2, body(0.5, Peak(350.0, 0.5, 0.7), Peak(900.0, 0.6, 0.5))) { hz, held, last -> string(hz, held, last, 0.11, 6000.0, 0.8, 0.00003, 2, 0.1) },
