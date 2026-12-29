@@ -38,8 +38,8 @@ From the command line, this writes the files, `sounds.json` and the report:
 
 ## The size of the files
 
-Each sound finds the lowest quality and the fewest samples that still sound `good`. In the 115 sounds of the example this is 30% less than one quality for all: 2.66 MB became
-1.85 MB. `light` is 45% less, and `tiny` 57%.
+Each sound finds the lowest quality and the fewest samples that still sound `good`. In the 115 sounds of the example this is 18% less than one quality for all: 3.04 MB became
+2.48 MB. `light` is 33% less, and `tiny` 47%.
 
 | Line | What it does |
 |---|---|

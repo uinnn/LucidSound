@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.uinnn"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
   maven("https://libraries.minecraft.net") { name = "Minecraft"; content { includeGroup("org.jcraft") } }

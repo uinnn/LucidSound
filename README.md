@@ -103,11 +103,56 @@ sound portal
 
 [Open portal.ogg](docs/sounds/portal.ogg)
 
+### A small band
+
+```
+sound little_band
+  guitar C3+G3+E4 ~ E4 G4 A2+E3+C4 ~ C4 E4 F3+C4+A4 ~ A4 C5 G3+D4+B4 ~ B4 D5 every 0.3 chorus 55 amp clean volume 55
+  bass_guitar C2 ~ G2 ~ A1 ~ E2 ~ F2 ~ C2 ~ G2 ~ D2 ~ every 0.3 volume 60
+  electric_piano C Am F G every 1.2 volume 26
+  drum kick X..xX...X..xX... every 0.3 volume 60
+  drum snare ..X...X...X...X. every 0.3 volume 34
+  in small 35
+```
+
+[<img src="docs/sounds/little_band.svg" width="100%" alt="The wave of the sound">](docs/sounds/little_band.ogg)
+
+[Open little_band.ogg](docs/sounds/little_band.ogg)
+
+### Violin, viola and cello, with a simulated string
+
+```
+sound evening_strings
+  cello C3 ~ G2 ~ A2 ~ E2 ~ F2 ~ C3 ~ G2 ~ ~ ~ every 0.4 bow soft volume 55
+  viola E4 ~ D4 ~ C4 ~ B3 ~ A3 ~ G3 ~ B3 ~ ~ ~ every 0.4 bow soft volume 40
+  violin G4 C5 B4 D5 E5 ~ D5 B4 C5 A4 G4 E4 D4 ~ ~ ~ every 0.4 bow singing volume 48
+  in hall 70
+```
+
+[<img src="docs/sounds/evening_strings.svg" width="100%" alt="The wave of the sound">](docs/sounds/evening_strings.ogg)
+
+[Open evening_strings.ogg](docs/sounds/evening_strings.ogg)
+
+### Someone who sings
+
+```
+sound little_song
+  sing E4:la G4:lou A4:mi ~ G4:na E4:lou D4:la ~ every 0.42 voice woman breath 25 volume 70
+  piano C3+G3+E4 - - - A2+E3+C4 - G2+D3+B3 - every 0.42 volume 40
+  in hall 45
+```
+
+[<img src="docs/sounds/little_song.svg" width="100%" alt="The wave of the sound">](docs/sounds/little_song.ogg)
+
+[Open little_song.ogg](docs/sounds/little_song.ogg)
+
 There are more than a hundred in [examples/sounds.txt](examples/sounds.txt).
 
 ## What you get
 
-- **38 kinds of layer.** Things that are hit, scraped, rolled and broken, water, wind, fire, wings, voices, magic and music.
+- **84 kinds of layer.** Things that are hit, scraped, rolled and broken, water, wind, fire, wings, voices, magic and music.
+- **45 instruments and 16 drums.** Guitars with amplifier and chorus, pianos, strings with three ways of the bow, winds, bells and drums, with chords, held notes and slides.
+- **Someone who sings.** `sing D4:win F4:dou`: each note has its syllable, in four voices.
 - **Voices.** `creature wolf mood hurt`, or your own, from the melody, the mouth and the size of the head.
 - **Sounds inside sounds.** Footsteps in the body of a beast, or an avalanche made of a thousand pieces of one step.
 - **50 filters and 10 feelings.** `filter echo 40` in the whole sound, `+echo:40` in one line, or `feel darker 60`.
@@ -163,7 +208,7 @@ door, line 3: at cannot be soon. When it starts. More than one time repeats it, 
 
 ## The writer of `.ogg`
 
-In 90 sounds (217 s), its default gives 21.6 KB for each one, against 25.9 KB of `ffmpeg -c:a libvorbis -q:a 3` with about the same distance from the original. The tests read
+The 115 sounds of the example take 21.6 KB each on average, and 14.0 KB with `quality tiny`. Clean notes keep less noise than the rest, because it is heard more on them. The tests read
 every file with JOrbis, the reader that Minecraft uses.
 
 ## Using it
@@ -187,7 +232,7 @@ dependencies {
 }
 ```
 
-The classes are in `net.vernearth.sound`. The version is 0.1, so names may still change.
+The classes are in `net.vernearth.sound`. The version is 0.2, so names may still change.
 
 `./gradlew test` also runs the examples of these pages.
 
