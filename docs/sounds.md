@@ -66,6 +66,7 @@ sound frost_beast
 |---|---|---|---|
 | `throat` | Lungs, vocal cords and a mouth | `throat for 2 pitch 58>118>50 mouth m>a>u size 1.8 rough 85` | `pitch`, `mouth`, `size`, `rough`, `breath`, `jitter`, `vibrato` |
 | `creature` | A ready voice, with a mood | `creature wolf mood hurt` | `mood` |
+| `sing` | Someone who sings syllables, written as they sound | `sing D4:win F4:dou E4:lait ~ every 0.4 voice woman` | `every`, `hard`, `voice`, `breath`, `double`, `vibrato` |
 | `insect` | A wing that sings | `insect 4300 for 6 speed 5` | `speed` |
 | `bird` | A bird with its own little song | `bird 3200 for 5` |  |
 
@@ -191,6 +192,12 @@ sound frost_beast
 | `throat` | `breath` | How much air, from 0 to 100 | `breath 50` |
 | `throat` | `jitter` | How unsure the voice is, from 0 to 50 | `jitter 50` |
 | `throat` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
+| `sing` | `every` | Time of each one | `every 0.5s` |
+| `sing` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
+| `sing` | `voice` | Who sings | `voice woman` |
+| `sing` | `breath` | How much air, from 0 to 100 | `breath 50` |
+| `sing` | `double` | Two more takes of the same voice behind it, from 0 to 100 | `double 50` |
+| `sing` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
 | `creature` | `mood` | How it feels | `mood calm, angry, hurt, scared, tired, dying` |
 | `guitar` | `every` | Time of each one | `every 0.5s` |
 | `guitar` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |

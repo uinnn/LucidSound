@@ -60,7 +60,7 @@ internal object Instruments {
     val y = DoubleArray(samples(0.26)) { i -> if (i < 130) 0.0 else random.nextGaussian() * exp(-i / (0.055 * RATE)) * min(1.0, (i - 130) / 500.0) }.below(4200.0).above(140.0)
     y.scaled(0.42 / sqrt(y.sumOf { it * it })).also { it[0] = 1.0 }
   }
-  private fun DoubleArray.breathing(much: Double) = through(if (much == 1.0) AIR else AIR.change { v, i -> if (i == 0) v else v * much })
+  fun DoubleArray.breathing(much: Double) = through(if (much == 1.0) AIR else AIR.change { v, i -> if (i == 0) v else v * much })
 
   /** Joins the notes that touch into a single breath: only the first one starts, and the others are reached by sliding. Gives where it ends. */
   private fun Work.slide(start: Int, next: Int, every: Double): Int {

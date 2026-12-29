@@ -8,6 +8,8 @@ enum class Kind(val example: String, private val check: (String) -> Boolean) {
   NOTE("440 or A4", { note(it).let { n -> n != null && n in 1.0..20000.0 } }),
   REST("A4 or -", { it == "-" || note(it).let { n -> n != null && n in 1.0..20000.0 } }),
   PART("A4, D3+A3+F#4, Am, - or ~", { it == "-" || it == "~" || together(it) != null }),
+  SUNG("D4:la, E4, - or ~", { Singer.accepts(it) }),
+  VOICE(Singer.PEOPLE.keys.joinToString(), { it in Singer.PEOPLE }),
   BOW(Bows.WAYS.keys.joinToString(), { it in Bows.WAYS }),
   AMP(Instruments.AMPS.joinToString(), { it in Instruments.AMPS }),
   CURVE("200>80>120", { it.split('>').all { n -> note(n).let { v -> v != null && v in 0.0..20000.0 } } }),
@@ -103,6 +105,7 @@ internal object Options {
     "grains" to listOf(rate(), Option("size", "Time of each piece", Kind.TIME), Option("pitch", "The lowest and the highest piece", Kind.RANGE, example = "0.7..1.4")),
     "throat" to listOf(Option("pitch", "The melody of the voice", Kind.CURVE), Option("mouth", "How the mouth moves", Kind.MOUTH), Option("size", "How big the head is: 1 is a person", Kind.NUMBER, 0.2, 5.0, "1.8"),
       Option("rough", "How much it growls", Kind.NUMBER), Option("breath", "How much air", Kind.NUMBER), Option("jitter", "How unsure the voice is", Kind.NUMBER, 0.0, 50.0), Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5")),
+    "sing" to listOf(EVERY, HARD, Option("voice", "Who sings", Kind.VOICE, example = "woman"), Option("breath", "How much air", Kind.NUMBER), Option("double", "Two more takes of the same voice behind it", Kind.NUMBER), Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5")),
     "creature" to listOf(Option("mood", "How it feels", Kind.MOOD))) + Instruments.ALL.associate { it.name to it.options.map(PLAYED::getValue) }
   private val CREATURE = setOf("at", "volume", "times", "gap", "under", "mood")
 

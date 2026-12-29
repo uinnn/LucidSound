@@ -241,6 +241,7 @@ internal object Layers {
     group = "Voices"
     layer("throat", "Lungs, vocal cords and a mouth", "for 2 pitch 58>118>50 mouth m>a>u size 1.8 rough 85", least = 0) { with(Voice) { throat() } }
     layer("creature", "A ready voice, with a mood", "wolf mood hurt", Kind.CREATURE) { DoubleArray(size) }
+    layer("sing", "Someone who sings syllables, written as they sound", "D4:win F4:dou E4:lait ~ every 0.4 voice woman", Kind.SUNG, repeats = true) { with(Instruments) { Singer.sing(this@layer).breathing(0.5) } }
     layer("insect", "A wing that sings", "4300 for 6 speed 5", Kind.NOTE, least = 0) {
       val f = words.firstOrNull()?.let { note(it) } ?: 4300.0
       val a = drift(8.0); val b = drift(3.0)
