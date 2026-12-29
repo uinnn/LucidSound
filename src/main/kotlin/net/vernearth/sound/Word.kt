@@ -7,6 +7,8 @@ enum class Kind(val example: String, private val check: (String) -> Boolean) {
   NUMBER("50", { it.toDoubleOrNull() != null }),
   NOTE("440 or A4", { note(it).let { n -> n != null && n in 1.0..20000.0 } }),
   REST("A4 or -", { it == "-" || note(it).let { n -> n != null && n in 1.0..20000.0 } }),
+  PART("A4, D3+A3+F#4, Am, - or ~", { it == "-" || it == "~" || together(it) != null }),
+  AMP(Instruments.AMPS.joinToString(), { it in Instruments.AMPS }),
   CURVE("200>80>120", { it.split('>').all { n -> note(n).let { v -> v != null && v in 0.0..20000.0 } } }),
   RANGE("300..1400", { range(it).let { r -> r != null && r.first > 0 && r.second >= r.first } }),
   BAND("200..3000>800", { text -> text.split("..").let { it.size == 2 && it.all { side -> side.split('>').all { n -> note(n).let { v -> v != null && v > 0 } } } } }),
@@ -85,6 +87,9 @@ internal object Options {
   private fun speed(example: String) = Option("speed", "How fast it goes along the time", Kind.CURVE, example = example)
   private val EVERY = Option("every", "Time of each one", Kind.TIME)
   private val IRREGULAR = Option("irregular", "How far from a machine it is", Kind.NUMBER, 0.0, 3.0, "0.2")
+  private val PLAYED = listOf(EVERY, HARD, Option("last", "How long each note rings", Kind.TIME, example = "2s"), Option("strum", "Time between the notes of a chord", Kind.TIME, example = "0.03"),
+    Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5"), Option("amp", "The amplifier", Kind.AMP, example = "warm"),
+    Option("chorus", "How much it swims", Kind.NUMBER), Option("mute", "The hand over the strings", Kind.NUMBER)).associateBy { it.name }
   /** The ones of each layer. */
   val OWN: Map<String, List<Option>> = mapOf(
     "tone" to listOf(Option("wave", "The shape of the wave", Kind.WAVE)), "hit" to listOf(HARD), "scrape" to listOf(HARD, speed("0.4>1>0.6")),
@@ -97,7 +102,7 @@ internal object Options {
     "grains" to listOf(rate(), Option("size", "Time of each piece", Kind.TIME), Option("pitch", "The lowest and the highest piece", Kind.RANGE, example = "0.7..1.4")),
     "throat" to listOf(Option("pitch", "The melody of the voice", Kind.CURVE), Option("mouth", "How the mouth moves", Kind.MOUTH), Option("size", "How big the head is: 1 is a person", Kind.NUMBER, 0.2, 5.0, "1.8"),
       Option("rough", "How much it growls", Kind.NUMBER), Option("breath", "How much air", Kind.NUMBER), Option("jitter", "How unsure the voice is", Kind.NUMBER, 0.0, 50.0), Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5")),
-    "creature" to listOf(Option("mood", "How it feels", Kind.MOOD)))
+    "creature" to listOf(Option("mood", "How it feels", Kind.MOOD))) + Instruments.ALL.associate { it.name to it.options.map(PLAYED::getValue) }
   private val CREATURE = setOf("at", "volume", "times", "gap", "under", "mood")
 
   fun of(layer: String, name: String): Option? =

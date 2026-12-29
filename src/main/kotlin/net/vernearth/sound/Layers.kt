@@ -349,6 +349,9 @@ internal object Layers {
       }
     }
 
+    group = "Instruments"
+    for (one in Instruments.ALL) layer(one.name, one.about, one.example, Kind.PART, repeats = true) { Instruments.play(this, one) }
+
     group = "Other sounds"
     layer("use", "Another sound inside this one", "snow_step at 0.2 pitch 0.5", Kind.SOUND) {
       val all = sound(words[0]).faster(number("pitch", 1.0)).let { it.copyOfRange(min(samples(seconds("skip", 0.0)), it.size - 1), it.size) }
