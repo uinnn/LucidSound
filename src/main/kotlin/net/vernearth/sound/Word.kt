@@ -8,6 +8,7 @@ enum class Kind(val example: String, private val check: (String) -> Boolean) {
   NOTE("440 or A4", { note(it).let { n -> n != null && n in 1.0..20000.0 } }),
   REST("A4 or -", { it == "-" || note(it).let { n -> n != null && n in 1.0..20000.0 } }),
   PART("A4, D3+A3+F#4, Am, - or ~", { it == "-" || it == "~" || together(it) != null }),
+  BOW(Bows.WAYS.keys.joinToString(), { it in Bows.WAYS }),
   AMP(Instruments.AMPS.joinToString(), { it in Instruments.AMPS }),
   CURVE("200>80>120", { it.split('>').all { n -> note(n).let { v -> v != null && v in 0.0..20000.0 } } }),
   RANGE("300..1400", { range(it).let { r -> r != null && r.first > 0 && r.second >= r.first } }),
@@ -88,7 +89,7 @@ internal object Options {
   private val EVERY = Option("every", "Time of each one", Kind.TIME)
   private val IRREGULAR = Option("irregular", "How far from a machine it is", Kind.NUMBER, 0.0, 3.0, "0.2")
   private val PLAYED = listOf(EVERY, HARD, Option("last", "How long each note rings", Kind.TIME, example = "2s"), Option("strum", "Time between the notes of a chord", Kind.TIME, example = "0.03"),
-    Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5"), Option("amp", "The amplifier", Kind.AMP, example = "warm"),
+    Option("vibrato", "Semitones, and times each second", Kind.SHAKE, example = "0.3x5"), Option("bow", "The way of the bow", Kind.BOW, example = "string"), Option("amp", "The amplifier", Kind.AMP, example = "warm"),
     Option("slide", "Joins the notes that touch, and how long it takes from one to the other", Kind.TIME, example = "0.05"), Option("chorus", "How much it swims", Kind.NUMBER), Option("mute", "The hand over the strings", Kind.NUMBER)).associateBy { it.name }
   /** The ones of each layer. */
   val OWN: Map<String, List<Option>> = mapOf(

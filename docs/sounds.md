@@ -100,8 +100,8 @@ sound frost_beast
 | `piano` | Hammers over three strings | `piano C4+E4+G4 - E5 D5 C5 every 0.3` | `every`, `hard`, `last`, `strum` |
 | `electric_piano` | Soft bells inside an amplifier | `electric_piano Am F C G every 1` | `every`, `hard`, `last`, `strum` |
 | `harpsichord` | Plucked by a feather, always with the same strength | `harpsichord D4 F4 A4 D5 C#5 A4 every 0.18` | `every`, `hard`, `last`, `strum` |
-| `violin` | A bow over the smallest strings | `violin A4 ~ B4 C5 ~ ~ every 0.3 slide 0.05` | `every`, `hard`, `vibrato`, `slide` |
-| `cello` | Deep and close to a voice | `cello D3 ~ ~ F3 A3 ~ every 0.4 slide 0.06` | `every`, `hard`, `vibrato`, `slide` |
+| `violin` | A bow over the smallest strings | `violin A4 ~ B4 C5 ~ ~ every 0.3 slide 0.05` | `every`, `hard`, `vibrato`, `slide`, `bow` |
+| `cello` | Deep and close to a voice | `cello D3 ~ ~ F3 A3 ~ every 0.4 slide 0.06` | `every`, `hard`, `vibrato`, `slide`, `bow` |
 | `contrabass` | The biggest one with a bow | `contrabass E2 ~ ~ ~ G2 ~ every 0.4` | `every`, `hard`, `vibrato`, `slide` |
 | `flute` | Air over a hole | `flute D5 E5 F#5 ~ A5 ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
 | `clarinet` | Hollow: almost only the odd harmonics | `clarinet E4 ~ G4 A4 ~ ~ every 0.3` | `every`, `hard`, `vibrato`, `slide` |
@@ -113,7 +113,7 @@ sound frost_beast
 | `marimba` | Bars of wood over pipes | `marimba C4 E4 G4 E4 A4 G4 every 0.2` | `every`, `hard`, `last`, `strum` |
 | `vibraphone` | Bars of metal, with a fan that turns | `vibraphone Am ~ E5 C5 every 0.5` | `every`, `hard`, `last`, `strum` |
 | `music_box` | A little comb of steel | `music_box E6 C6 G5 C6 E6 ~ every 0.25` | `every`, `hard`, `last`, `strum` |
-| `viola` | Between the violin and the cello | `viola D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05` | `every`, `hard`, `vibrato`, `slide` |
+| `viola` | Between the violin and the cello | `viola D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05` | `every`, `hard`, `vibrato`, `slide`, `bow` |
 | `strings` | Many bows together | `strings Dm ~ Bb ~ F ~ C ~ every 0.7` | `every`, `hard`, `vibrato`, `slide` |
 | `pizzicato` | The violin played with a finger | `pizzicato D4 A4 F4 A4 E4 A4 every 0.2` | `every`, `hard`, `last`, `strum` |
 | `mandolin` | Pairs of steel strings | `mandolin A4 ~ C5 A4 G4 E4 every 0.18` | `every`, `hard`, `last`, `strum` |
@@ -235,10 +235,12 @@ sound frost_beast
 | `violin` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `violin` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
 | `violin` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `violin` | `bow` | The way of the bow | `bow string` |
 | `cello` | `every` | Time of each one | `every 0.5s` |
 | `cello` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `cello` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
 | `cello` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `cello` | `bow` | The way of the bow | `bow string` |
 | `contrabass` | `every` | Time of each one | `every 0.5s` |
 | `contrabass` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `contrabass` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
@@ -286,6 +288,7 @@ sound frost_beast
 | `viola` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `viola` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |
 | `viola` | `slide` | Joins the notes that touch, and how long it takes from one to the other | `slide 0.05` |
+| `viola` | `bow` | The way of the bow | `bow string` |
 | `strings` | `every` | Time of each one | `every 0.5s` |
 | `strings` | `hard` | From a finger to a hammer, from 0 to 100 | `hard 50` |
 | `strings` | `vibrato` | Semitones, and times each second | `vibrato 0.3x5` |

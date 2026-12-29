@@ -71,4 +71,29 @@ class InstrumentsTest {
     for ((name, sound) in all) assertTrue(sound.any { abs(it) > 0.1f } && sound.all { it.isFinite() }, name)
     assertTrue(all.toMap()["crash"]!!.strength(0.6, 0.9) > 0.002)
   }
+
+  @Test
+  fun `every way of the bow is in tune and does not squeak`() {
+    val wrong = listOf("violin" to "A4", "viola" to "A3", "cello" to "A2").flatMap { (name, note) -> Bows.WAYS.keys.map { Triple(name, note, it) } }.parallelStream().map { (name, note, way) ->
+      val hz = note(note)!!
+      val sound = play("$name $note ~ ~ every 0.5 vibrato 0x5 bow $way")
+      // The box may make the second harmonic stronger than the first, so both are looked at together.
+      fun near(cents: Int) = (1..3).sumOf { sound.at(hz * it * Math.pow(2.0, cents / 1200.0), 17640) }
+      val best = (-60..60 step 2).maxBy { near(it) }
+      if (abs(best) <= 10 && near(0) > 4 * near(100)) "" else "$name $way: $best cents, ${near(0) / near(100)}"
+    }.toList().filter { it.isNotEmpty() }
+    assertEquals(emptyList(), wrong)
+  }
+
+  @Test
+  fun `the bow does not slip many times in a turn, that is a squeak on a high harmonic`() {
+    val wrong = listOf("violin" to "D5 A4", "viola" to "D4 A4 F4", "cello" to "D3 G3 E3").flatMap { (name, notes) -> notes.split(' ').flatMap { n -> Bows.WAYS.keys.map { Triple(name, n, it) } } }.parallelStream().map { (name, n, way) ->
+      val hz = note(n)!!
+      val sound = play("$name $n ~ ~ every 0.4 vibrato 0x5 bow $way")
+      val low = (1..5).sumOf { sound.at(hz * it, 13000, 17640).let { v -> v * v } }
+      val high = (6..12).sumOf { sound.at(hz * it, 13000, 17640).let { v -> v * v } }
+      if (high < low) "" else "$name $n $way: ${high / low}"
+    }.toList().filter { it.isNotEmpty() }
+    assertEquals(emptyList(), wrong)
+  }
 }
