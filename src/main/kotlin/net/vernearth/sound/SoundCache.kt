@@ -51,7 +51,7 @@ class SoundCache(private val folder: Path) {
 
   private companion object {
     /** Goes up when the same words make another sound or another file. */
-    const val VERSION = 1
+    const val VERSION = 2
     const val MAGIC = 0x534F554E
     const val HEAD = 32
     const val END = ".sound"
