@@ -39,6 +39,9 @@ internal object Singer {
     "th" to Mouth(0.08, 0.0, 0.08, 5500.0, 6000.0, 320.0, 1350.0, 2500.0), "dh" to Mouth(0.045, 0.4, 0.04, 5000.0, 5000.0, 280.0, 1350.0, 2500.0), "h" to Mouth(0.07, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, puff = 0.07)
   )
 
+  /** How much the mouth closes: then only the low part of the voice gets out, through the nose or the cheeks. That is what parts one syllable from the next. */
+  private val SHUT = mapOf("m" to 0.9, "n" to 0.85, "ng" to 0.85, "b" to 1.0, "d" to 1.0, "g" to 1.0, "j" to 0.9, "l" to 0.45, "v" to 0.6, "z" to 0.6, "dh" to 0.55, "w" to 0.35, "r" to 0.2, "y" to 0.1)
+
   /** The sounds of a syllable, the longest first, or null when some letter is not known or there is no vowel. */
   private fun sounds(text: String): List<String>? {
     val out = ArrayList<String>()
@@ -82,8 +85,11 @@ internal object Singer {
     out
   }
 
+  /** How much of a harmonic is a clean note, from 1 to 0, measured beside people who speak. */
+  private fun clean(hz: Double) = 1 / (1 + (hz / 3000.0).pow(2.4))
+
   /** What the throat does, a thousand times each second. */
-  private class Tracks(val size: Int) { val f = Array(3) { DoubleArray(size) }; val voice = DoubleArray(size); val puff = DoubleArray(size); val noise = DoubleArray(size); val hz = DoubleArray(size) { 5000.0 }; val wide = DoubleArray(size) { 3000.0 }; val nose = DoubleArray(size); val note = DoubleArray(size) }
+  private class Tracks(val size: Int) { val f = Array(3) { DoubleArray(size) }; val voice = DoubleArray(size); val puff = DoubleArray(size); val noise = DoubleArray(size); val hz = DoubleArray(size) { 5000.0 }; val wide = DoubleArray(size) { 3000.0 }; val nose = DoubleArray(size); val shut = DoubleArray(size); val note = DoubleArray(size) }
 
   private fun Work.phrase(notes: List<Sung>, early: Double, away: Double): DoubleArray {
     val who = PEOPLE[options["voice"] ?: "man"]!!
@@ -101,19 +107,21 @@ internal object Singer {
       val ends = if (next == null) one.to - 0.05 else next.from - if (next.same) 0.0 else time(next.before)
       val shut = max(starts + 0.05, ends - time(one.after))
       // Most of the time goes to the first vowel: "I" is a long "a" that ends in a short "i".
-      val shapes = one.vowels.map { VOWELS[it]!! }
+      val shapes = one.vowels.map { v -> VOWELS[v]!!.map { hz -> hz * (1 + 0.025 * dice.normal().coerceIn(-1.5, 1.5)) }.toDoubleArray() }
+      // Small words are said weaker than the ones that matter.
+      val weight = (if (one.to - one.from < 0.45 && (one.vowels.size == 1 && one.vowels[0] in setOf("uh", "ih", "er"))) 0.72 else 1.0) * dice.between(0.92, 1.06)
       put(starts, shut) { n ->
         val z = ((n / 1000.0 + base - starts) / (shut - starts)).coerceIn(0.0, 1.0)
         val at = if (shapes.size == 1) 0.0 else ((z - 0.55) / 0.4).coerceIn(0.0, 1.0) * (shapes.size - 1)
         val a = shapes[at.toInt()]; val b = shapes[min(shapes.size - 1, at.toInt() + 1)]; val part = at - at.toInt()
-        mouth(n, DoubleArray(3) { a[it] + (b[it] - a[it]) * part }); tracks.voice[n] = 1.0
+        mouth(n, DoubleArray(3) { a[it] + (b[it] - a[it]) * part }); tracks.voice[n] = weight * (1 - 0.18 * z)
       }
       fun say(all: List<String>, from: Double, vowel: DoubleArray) {
         var t = from
         for (name in all) {
           val c = CONSONANTS[name]!!
           val long = c.time * quick; val puff = c.puff * quick
-          put(t, t + long + puff) { n -> mouth(n, if (c.f1 == 0.0) vowel else doubleArrayOf(c.f1, c.f2 * 0.8 + vowel[1] * 0.2, c.f3)); tracks.voice[n] = c.voice; tracks.nose[n] = if (c.nose) 1.0 else 0.0; tracks.hz[n] = if (c.hz > 0) c.hz else 5000.0; tracks.wide[n] = if (c.wide > 0) c.wide else 3000.0 }
+          put(t, t + long + puff) { n -> mouth(n, if (c.f1 == 0.0) vowel else doubleArrayOf(c.f1, c.f2 * 0.8 + vowel[1] * 0.2, c.f3)); tracks.voice[n] = c.voice; tracks.nose[n] = if (c.nose) 1.0 else 0.0; tracks.shut[n] = SHUT[name] ?: 0.0; tracks.hz[n] = if (c.hz > 0) c.hz else 5000.0; tracks.wide[n] = if (c.wide > 0) c.wide else 3000.0 }
           val hiss = if (c.stop) long - (if (name == "ch" || name == "j") 0.055 else 0.014) else 0.0
           put(t + hiss, t + long) { n -> tracks.noise[n] = c.noise }
           put(t + long, t + long + puff) { n -> tracks.puff[n] = 0.5; tracks.voice[n] = 0.0; mouth(n, vowel) }
@@ -133,7 +141,7 @@ internal object Singer {
 
     val soft = { x: DoubleArray, wide: Int -> x.mean(wide or 1).mean(wide or 1) }
     val f = Array(3) { soft(tracks.f[it], if (it == 0) 33 else 51) }
-    val voice = soft(tracks.voice, 11); val puff = soft(tracks.puff, 9); val noise = soft(tracks.noise, 5); val nose = soft(tracks.nose, 13)
+    val voice = soft(tracks.voice, 11); val puff = soft(tracks.puff, 9); val noise = soft(tracks.noise, 5); val nose = soft(tracks.nose, 13); val shut = soft(tracks.shut, 13)
     // The voice gets to each note in less than a tenth of a second, a bit before the beat, passes it by a hair and settles.
     val slow = drift(tracks.size, 60.0 * 2.2, dice)
     for (n in 0 until tracks.size) { val t = n / 1000.0 + base; val k = notes.indexOfLast { it.from - 0.035 <= t }.coerceAtLeast(0); tracks.note[n] = 12 * ln(notes[k].hz / 440) / ln(2.0) }
@@ -142,7 +150,7 @@ internal object Singer {
 
     val size = tracks.size * RATE / 1000
     fun DoubleArray.on(i: Int): Double = at(i * 1000.0 / RATE)
-    val wander = drift(2.2, size); val nervous = drift(38.0, size); val strength = drift(5.0, size)
+    val wander = drift(2.2, size); val nervous = drift(38.0, size); val strength = drift(5.0, size); val each = drift(110.0, size); val push = drift(75.0, size)
     var shake = dice.next()
     val pitch = DoubleArray(size)
     for (i in 0 until size) {
@@ -153,7 +161,7 @@ internal object Singer {
       val depth = if (one.to - one.from < 0.45) 0.0 else ((held - 0.28) / 0.35).coerceIn(0.0, 1.0)
       shake += rate * (1 + 0.06 * wander[i]) / RATE
       val scoop = -0.9 * exp(-max(0.0, t - opens) / 0.07)
-      pitch[i] = 440 * 2.0.pow((steps.on(i) + away + scoop + much * depth * sin(2 * PI * shake) + 0.07 * wander[i] + 0.035 * nervous[i]) / 12)
+      pitch[i] = 440 * 2.0.pow((steps.on(i) + away + scoop + much * depth * sin(2 * PI * shake) + 0.07 * wander[i] + 0.04 * nervous[i] + 0.07 * each[i]) / 12)
     }
 
     // The cords: every harmonic, softer as it goes up, with the breath that escapes when they open.
@@ -165,27 +173,30 @@ internal object Singer {
     val top = pitch.min()
     var h = 1
     while (h * top < 11000 && h <= 130) {
-      for (i in 0 until size) { val hz = pitch[i] * h; if (hz < 11000) cords[i] += wave(turn[i] * h) / h * (if (h == 1) round else 1.0) / sqrt(1 + (hz / shine).pow(2)) * min(1.0, (11000 - hz) / 1500) }
+      for (i in 0 until size) { val hz = pitch[i] * h; if (hz < 11000) cords[i] += clean(hz) * wave(turn[i] * h) / h * (if (h == 1) round else 1.0) / sqrt(1 + (hz / shine).pow(2)) * min(1.0, (11000 - hz) / 1500) }
       h++
     }
+    // Up there the cords do not close the same way twice, so what is heard is more air than note. Only machines keep it clean.
+    val usual = pitch.average()
+    val loose = hiss(size = size).shape { hz, _ -> val x = max(60.0, hz); usual / x / sqrt(1 + (x / shine).pow(2)) * sqrt(RATE / 4.0 / usual) * sqrt(1 - clean(x).pow(2)) }
     val level = cords.strength()
     val breath = hiss(size = size).above(500.0).steady()
     val source = sound(size) { i ->
       val end = ((closed - base - i.toDouble() / RATE) / 0.09).coerceIn(0.0, 1.0)
       val v = voice.on(i) * end * (1 + 0.07 * strength[i])
-      cords[i] * v + breath[i] * level * (air * 2.4 * v * (0.35 + 1.1 * max(0.0, wave(turn[i] + 0.1))) + puff.on(i))
+      (cords[i] * (1 + 0.08 * push[i]) + loose[i] * (0.45 + 1.25 * max(0.0, wave(turn[i] + 0.05)))) * v + breath[i] * level * (air * 2.4 * v * (0.35 + 1.1 * max(0.0, wave(turn[i] + 0.1))) + puff.on(i))
     }
 
     // The mouth: five notes of it that move with what is said. A singer opens it more when the note is above the first of them.
     var y = source
-    val fixed = doubleArrayOf(0.0, 0.0, 0.0, 3350.0, 4200.0, 5400.0)
+    val fixed = doubleArrayOf(0.0, 0.0, 0.0, 3400.0, 4300.0, 5500.0)
     val wide = doubleArrayOf(70.0, 95.0, 140.0, 230.0, 320.0, 500.0)
     for (k in 0..5) {
       var a = 0.0; var b = 0.0; var c1 = 0.0; var c2 = 0.0; var gain = 0.0
       val x = y
       y = DoubleArray(size) { i ->
-        if (i and 15 == 0) {
-          val hz = min(14000.0, if (k < 3) max(f[k].on(i) * who.size, if (k == 0) pitch[i] * 1.06 else 0.0) else fixed[k] * who.size)
+        if (i and 1 == 0) {
+          val hz = min(14000.0, if (k < 3) max(f[k].on(i) * who.size, if (k == 0) pitch[i] * 1.06 else 0.0) else fixed[k] * who.size + 0.10 * (f[1].on(i) - 1400) + 45 * wander[i])
           val r = exp(-PI * (1.2 * wide[k] * (if (k == 0) 1 + 1.4 * nose.on(i) else 1 + 0.8 * nose.on(i)) + 0.02 * hz) / RATE)
           c1 = 2 * r * cos(2 * PI * hz / RATE); c2 = -r * r; gain = 1 - c1 - c2
         }
@@ -193,6 +204,8 @@ internal object Singer {
         b = a; a = v; v
       }
     }
+    val behind = y.below(650.0, 2)
+    y = y.change { v, i -> val s = shut.on(i) * 0.7; v + (behind[i] - v) * s }
     // Hissing consonants are made by the teeth, so they do not pass through the mouth.
     val white = hiss(size = size)
     var a = 0.0; var b = 0.0
@@ -205,6 +218,6 @@ internal object Singer {
     // Vowels have very different strengths by nature. A singer near a microphone evens them out.
     val mean = sqrt(y.change { v, _ -> v * v }.mean(samples(0.12) or 1).max())
     val around = y.change { v, _ -> v * v }.mean(samples(0.12) or 1)
-    return sound(size) { i -> y[i] / spoken * (mean / (sqrt(max(0.0, around[i])) + 0.12 * mean)).pow(0.1) * 0.8 + teeth[i] * noise.on(i) * 0.88 }.above(75.0).shape { hz, _ -> 1 + (0.4 + 1.3 * hard) / (1 + (2300 / max(20.0, hz)).pow(4)) / (1 + (hz / 9000).pow(4)) }
+    return sound(size) { i -> y[i] / spoken * (mean / (sqrt(max(0.0, around[i])) + 0.12 * mean)).pow(0.1) * 0.8 + teeth[i] * noise.on(i) * 0.88 }.above(75.0).shape { hz, _ -> 1 + (0.4 + 1.1 * hard) / (1 + (2300 / max(20.0, hz)).pow(4)) / (1 + (hz / 9000).pow(4)) + 3.0 * exp(-(ln(max(20.0, hz) / 4300) / 0.28).pow(2)) }
   }
 }
