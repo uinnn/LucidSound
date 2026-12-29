@@ -41,7 +41,7 @@ internal class Hearing(private val notes: Int, rate: Int, quality: Double) {
         // A strong note hides more what is above it than what is below. Notes hide more than hiss lets hide.
         val away = (b - from) / 2.0
         val slope = if (away < 0) 25 * away else -11 * away
-        if (slope > -70) sum += power[from] * 10.0.pow((slope - (6.0 + 13.0 * tone[from]) - more) / 10)
+        if (slope > -70) sum += power[from] * 10.0.pow((slope - (6.0 + TONE * tone[from]) - more) / 10)
       }
       limit[b] = 10 * log10(sum + 1e-20)
     }
@@ -56,6 +56,8 @@ internal class Hearing(private val notes: Int, rate: Int, quality: Double) {
   }
 
   companion object {
+    /** Hiss hides hiss, but behind a clean note even a little of it is heard, as an old game of few bits. */
+    private const val TONE = 25.0
     fun bark(hz: Double) = 13 * atan(0.00076 * hz) + 3.5 * atan((hz / 7500).pow(2))
     /** The weakest sound that a person hears at each note. */
     fun silence(hz: Double): Double {

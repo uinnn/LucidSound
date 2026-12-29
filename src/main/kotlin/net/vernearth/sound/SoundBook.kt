@@ -388,7 +388,7 @@ class SoundBook(private val texts: Map<String, String>) {
     private val SPACE = Regex("\\s+")
     private val AFTER = listOf("in", "loop", "filter", "feel")
     /** How much an ear may tell the file from the sound without loss. */
-    val QUALITY: Map<String, Double> = linkedMapOf("best" to 1.2, "good" to 2.6, "light" to 4.0, "tiny" to 6.0)
+    val QUALITY: Map<String, Double> = linkedMapOf("best" to 0.6, "good" to 2.6, "light" to 4.0, "tiny" to 6.0)
     internal const val PLAY = "play boom at 0.4 volume 60 pitch 0.9"
     internal val SIZE = linkedMapOf("quality" to "quality light", "rate" to "rate 22050", "limit" to "limit 20kb", "takes" to "takes 3", "vary" to "vary 0.9..1.1 0.8..1")
     private val SOFT_NOTES = gauss(2.0, 8)

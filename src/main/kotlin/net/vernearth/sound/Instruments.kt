@@ -49,8 +49,19 @@ internal object Instruments {
         out.add(play(instrument, hz, (i - start) * every, last), samples(max(0.0, start * every + late + k * strum)), loud)
     }
     val end = out.indexOfLast { abs(it) > 1e-5 } + 1
-    instrument.finish(this, out.copyOf(max(end, 64)))
+    val y = instrument.finish(this, out.copyOf(max(end, 64)))
+    if (instrument.name in PLAIN) y else y.breathing()
   }
+  /** These are liked as they are, clean and close. */
+  private val PLAIN = setOf("bass_guitar", "pizzicato", "electric_piano", "celesta")
+  /** The walls and the air near a player. They mix the harmonics, that otherwise stay in line as in the chip of an old game. */
+  private val AIR: DoubleArray = run {
+    val random = java.util.Random(26)
+    val y = DoubleArray(samples(0.26)) { i -> if (i < 130) 0.0 else random.nextGaussian() * exp(-i / (0.055 * RATE)) * min(1.0, (i - 130) / 500.0) }.below(4200.0).above(140.0)
+    y.scaled(0.42 / sqrt(y.sumOf { it * it })).also { it[0] = 1.0 }
+  }
+  private fun DoubleArray.breathing() = through(AIR)
+
   /** Joins the notes that touch into a single breath: only the first one starts, and the others are reached by sliding. Gives where it ends. */
   private fun Work.slide(start: Int, next: Int, every: Double): Int {
     var end = next
@@ -71,7 +82,7 @@ internal object Instruments {
    * A string that is plucked or struck at one [place] of it. [stiff] pulls the high notes up, as thick steel does; [many] strings a hair apart
    * make the tail of a piano; [damped] stops the note when its time ends.
    */
-  private fun Work.string(hz: Double, held: Double, last: Double, place: Double, bright: Double, damp: Double, stiff: Double = 0.0, many: Int = 1, touch: Double = 0.03, damped: Boolean = false, pickup: Double = 0.0): DoubleArray {
+  private fun Work.string(hz: Double, held: Double, last: Double, place: Double, bright: Double, damp: Double, stiff: Double = 0.0, many: Int = 1, touch: Double = 0.03, damped: Boolean = false, pickup: Double = 0.0, real: Boolean = true): DoubleArray {
     val long = last * (220 / hz).pow(0.35).coerceIn(0.35, 1.8)
     val size = samples(if (damped) min(long * 1.2, held + 0.09) else long * 1.2)
     val out = DoubleArray(size)
@@ -83,13 +94,20 @@ internal object Instruments {
         val f = hz * away * n * sqrt((1 + stiff * n * n) / (1 + stiff))
         if (f > 15000) break
         val loud = sin(PI * n * place) / n.toDouble().pow(0.8) * exp(-f / shine) * (if (pickup > 0) 0.15 + abs(sin(PI * n * pickup)) else 1.0) * dice.between(0.85, 1.1)
-        if (abs(loud) > 1e-4) Material.ring(out, f, loud, long / 5 / (1 + damp * (f - hz) / 1000) * (if (s == 0) 1.0 else 0.6), 0.0, size)
+        if (abs(loud) > 1e-4 && !real) Material.ring(out, f, loud, long / 5 / (1 + damp * (f - hz) / 1000) * (if (s == 0) 1.0 else 0.6), 0.0, size)
+        else if (abs(loud) > 1e-4) {
+          // A string swings up and down, that the wood takes at once, and from side to side, that stays. The high notes go first, and none is equal to another.
+          val much = loud * dice.between(0.55, 1.3) / n.toDouble().pow(0.25)
+          val time = long / 5 / (1 + damp * (f - hz) / 900 + 0.6 * damp * (f / 2600).pow(2)) * dice.between(0.75, 1.25) * (if (s == 0) 1.0 else 0.7)
+          Material.ring(out, f, much * 0.65, time * 0.3, dice.next(), size)
+          Material.ring(out, f * (1 + 0.0005 * dice.normal()), much * 0.45, time, dice.next(), size)
+        }
         n++
       }
     }
     val tap = samples(0.025)
     out.add(hiss(size = min(size, tap)).below(900 + 6000 * hard).change { v, i -> v * exp(-seconds(i) / 0.004) }, by = touch * out.peak())
-    return out.ends(0.0006, if (damped) 0.07 else 0.05)
+    return out.ends(if (real) 0.0018 else 0.0006, if (damped) 0.07 else 0.05)
   }
 
   /** Air or a bow keeps the note alive. [parts] is how strong each harmonic is; the high ones come after the low ones and grow with `hard`. */
@@ -103,20 +121,21 @@ internal object Instruments {
     val path = way
     val (much, rate) = options["vibrato"]?.split('x')?.map { it.toDouble() } ?: listOf(vibrato, dice.between(4.9, 5.7))
     val unsure = drift(6.0, size)
+    val nervous = drift(45.0, size)
     val wait = min(0.35, held * 0.3)
-    val turn = turns(size) { val t = seconds(it); hz * 2.0.pow(((path?.get(min(it, path.size - 1)) ?: 0.0) + much * sin(2 * PI * rate * t) * ((t - wait) / 0.35).coerceIn(0.0, 1.0) + 0.04 * unsure[it] - scoop * exp(-t / 0.035)) / 12) }
-    // The first harmonics, and three groups of high ones that grow and fade each on its own, as no bow or breath is steady.
-    val groups = Array(4) { DoubleArray(size) }
-    val tilt = 0.55 - 0.55 * hard
+    val turn = turns(size) { val t = seconds(it); hz * 2.0.pow(((path?.get(min(it, path.size - 1)) ?: 0.0) + much * sin(2 * PI * rate * t) * ((t - wait) / 0.35).coerceIn(0.0, 1.0) + 0.05 * unsure[it] + 0.035 * nervous[it] - scoop * exp(-t / 0.035)) / 12) }
+    // The first harmonics, and nine groups of high ones that grow and fade each on its own, as no bow or breath is steady.
+    val groups = Array(10) { DoubleArray(size) }
+    val tilt = 0.75 - 0.55 * hard
     val top = hz * 2.0.pow((path?.max() ?: 0.0) / 12)
     var h = 1
     while (h <= 40 && top * h < 15000) {
       val loud = parts(h) * h.toDouble().pow(-tilt)
-      val to = groups[if (h <= 3) 0 else 1 + h % 3]
-      if (loud > 1e-4) { val start = if (h == 1) 0.0 else dice.next() * 0.35; for (i in 0 until size) to[i] += loud * wave(turn[i] * h + start) }
+      val to = groups[if (h <= 3) 0 else 1 + h % 9]
+      if (loud > 1e-4) { val start = if (h == 1) 0.0 else dice.next(); for (i in 0 until size) to[i] += loud * wave(turn[i] * h + start) }
       h++
     }
-    val alive = Array(3) { drift(4.0 + it * 2, size) }
+    val alive = Array(9) { drift(5.0 + it * 2.3, size) }
     val breath = if (air > 0) hiss(size = size).band(max(60.0, hz * 0.8), min(16000.0, hz * airBand + 1500)).steady() else null
     val level = max(1e-9, groups[0].strength())
     return sound(size) {
@@ -125,7 +144,7 @@ internal object Instruments {
       val close = ((held + fall - t) / fall).coerceIn(0.0, 1.0)
       val puff = if (breath == null) 0.0 else breath[it] * air * level * (1 + 2.5 * exp(-t / 0.05)) * min(1.0, t / 0.01) * (1 - grain + grain * 2 * max(0.0, wave(turn[it])))
       var high = 0.0
-      for (g in 0..2) high += groups[g + 1][it] * (1 + 0.22 * alive[g][it])
+      for (g in 0..8) high += groups[g + 1][it] * max(0.1, 1 + 0.4 * alive[g][it])
       (groups[0][it] * open + high * open * open + puff) * close
     }
   }
@@ -166,10 +185,10 @@ internal object Instruments {
 
   /** Pushes the valves and plays through the paper of a speaker, that has no sub and no shine. */
   private fun DoubleArray.amplifier(kind: String): DoubleArray {
-    val (push, top) = when (kind) { "burst" -> 16.0 to 4300.0; "warm" -> 3.5 to 5000.0; else -> 0.9 to 7500.0 }
+    val (push, top) = when (kind) { "burst" -> 16.0 to 4300.0; "warm" -> 3.5 to 5000.0; else -> 1.2 to 5200.0 }
     val flat = tanh(0.12)
     return above(75.0).even().change { v, _ -> tanh(push * v + 0.12) - flat }
-      .shape { hz, _ -> (1 + 0.9 * exp(-(ln(max(20.0, hz) / 2700) / 0.55).pow(2))) / sqrt(1 + (hz / top).pow(8)) }
+      .shape { hz, _ -> (1 + 0.55 * exp(-(ln(max(20.0, hz) / 2400) / 0.55).pow(2))) / sqrt(1 + (hz / top).pow(8)) }
   }
 
   private val PLUCK = listOf("every", "hard", "last", "strum")
@@ -186,7 +205,7 @@ internal object Instruments {
     Instrument("acoustic", "Acoustic guitar", "G Em C D every 0.8 strum 0.03", PLUCK, 2.4, WOODEN) { hz, held, last -> string(hz, held, last, 0.19, 4200.0, 0.9, 0.00003, touch = 0.08) },
     Instrument("ukulele", "Small, with strings of nylon", "C4+E4+G4+C5 - A4 G4 every 0.25", PLUCK, 1.1, body(0.5, Peak(300.0, 0.5, 0.9), Peak(650.0, 0.5, 0.5))) { hz, held, last -> string(hz, held, last, 0.27, 2600.0, 1.1, touch = 0.07) },
     Instrument("banjo", "Dry and bright, over a skin", "G4 B4 D5 G5 D5 B4 every 0.14", PLUCK, 0.9, body(0.35, Peak(420.0, 0.6, 0.8), Peak(1100.0, 0.7, 0.8), Peak(3000.0, 0.7, 0.6))) { hz, held, last -> string(hz, held, last, 0.07, 7000.0, 0.7, touch = 0.14) },
-    Instrument("bass_guitar", "Electric bass, that stops with each step", "D2 ~ A2 D2 - D3 A2 C#2 every 0.25", PLUCK, 3.0, { it.above(32.0) }) { hz, held, last -> string(hz, held, last, 0.22, 1300.0, 1.6, 0.00008, touch = 0.05, damped = true) },
+    Instrument("bass_guitar", "Electric bass, that stops with each step", "D2 ~ A2 D2 - D3 A2 C#2 every 0.25", PLUCK, 3.0, { it.above(32.0) }) { hz, held, last -> string(hz, held, last, 0.22, 1300.0, 1.6, 0.00008, touch = 0.05, damped = true, real = false) },
     Instrument("harp", "Each string keeps singing", "C4 E4 G4 C5 E5 G5 every 0.15", PLUCK, 4.0, body(0.7, Peak(240.0, 0.8, 0.6))) { hz, held, last -> string(hz, held, last, 0.38, 2400.0, 0.8, touch = 0.02) },
     Instrument("piano", "Hammers over three strings", "C4+E4+G4 - E5 D5 C5 every 0.3", PLUCK, 5.0, body(0.8, Peak(130.0, 0.9, 0.35), Peak(1900.0, 0.9, 0.2))) { hz, held, last -> string(hz, held, last, 0.12, 2300.0, 0.7, 0.00035, many = 3, touch = 0.06) },
     Instrument("electric_piano", "Soft bells inside an amplifier", "Am F C G every 1", PLUCK, 3.0, { y -> val x = y.even(); x.change { v, i -> tanh(1.3 * v) * (1 + 0.16 * sin(2 * PI * 4.6 * seconds(i))) } }) { hz, _, last ->
@@ -211,7 +230,7 @@ internal object Instruments {
     Instrument("music_box", "A little comb of steel", "E6 C6 G5 C6 E6 ~ every 0.25", PLUCK, 2.2, { it.above(200.0) }) { hz, _, last -> bar(hz, last, 0.05, Triple(1.0, 1.0, 1.0), Triple(2.0, 0.12, 0.6), Triple(6.27, 0.20, 0.25), Triple(17.5, 0.04, 0.08)) },
     Instrument("viola", "Between the violin and the cello", "D4 ~ F4 E4 ~ ~ every 0.35 slide 0.05", KEPT, finish = grained(0.38, 9, 220.0, Peak(220.0, 0.3, 0.6), Peak(380.0, 0.3, 0.7))) { hz, held, _ -> kept(hz, held, 0.11, 0.15, { 1.0 / it }, 0.09, 5.0, 0.22, 0.1, 0.7) },
     Instrument("strings", "Many bows together", "Dm ~ Bb ~ F ~ C ~ every 0.7", KEPT, finish = grained(0.45, 17, 200.0, Peak(300.0, 0.6, 0.5))) { hz, held, _ -> kept(hz, held, 0.28, 0.4, { 1.0 / it }, 0.05, 5.0, 0.2, 0.05, 0.4, 5) },
-    Instrument("pizzicato", "The violin played with a finger", "D4 A4 F4 A4 E4 A4 every 0.2", PLUCK, 0.55, grained(0.4, 7, 300.0, Peak(280.0, 0.3, 0.8), Peak(460.0, 0.3, 0.7))) { hz, held, last -> string(hz, held, last, 0.24, 2600.0, 1.4, touch = 0.08) },
+    Instrument("pizzicato", "The violin played with a finger", "D4 A4 F4 A4 E4 A4 every 0.2", PLUCK, 0.55, grained(0.4, 7, 300.0, Peak(280.0, 0.3, 0.8), Peak(460.0, 0.3, 0.7))) { hz, held, last -> string(hz, held, last, 0.24, 2600.0, 1.4, touch = 0.08, real = false) },
     Instrument("mandolin", "Pairs of steel strings", "A4 ~ C5 A4 G4 E4 every 0.18", PLUCK, 1.2, body(0.5, Peak(350.0, 0.5, 0.7), Peak(900.0, 0.6, 0.5))) { hz, held, last -> string(hz, held, last, 0.11, 6000.0, 0.8, 0.00003, 2, 0.1) },
     Instrument("lute", "Old and soft", "D3+A3 D4 F4 E4 D4 A3 every 0.3", PLUCK, 1.8, body(0.6, Peak(180.0, 0.5, 0.6), Peak(500.0, 0.6, 0.4))) { hz, held, last -> string(hz, held, last, 0.21, 2900.0, 1.0, many = 2, touch = 0.06) },
     Instrument("sitar", "The bridge buzzes with the string", "D4 ~ E4 F4 ~ D4 every 0.3", PLUCK, 3.0, { y -> val x = y.even(); body(0.5, Peak(1800.0, 0.8, 0.8))(this, x.change { v, _ -> tanh(4 * v + 0.3) - tanh(0.3) }) }) { hz, held, last -> string(hz, held, last, 0.05, 9000.0, 0.25, many = 2, touch = 0.12) },
